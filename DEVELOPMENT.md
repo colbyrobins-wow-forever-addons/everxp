@@ -1,5 +1,18 @@
 # Development and release workflow
 
+## 2026-10-17: Settings menu test deployment
+
+- Deployed clean commit `549cad1` to
+  `C:/Program Files (x86)/World of Warcraft/_classic_beta_/Interface/AddOns/EverXP`.
+  All seven source files verified by SHA-256 after copying.
+- Previous installation backed up and hash-verified at
+  `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-549cad1-80ac0d3bbcf243219fdef9b3f521d389`.
+- Saved settings untouched. Reload the UI and open Esc > Options > AddOns >
+  EverXP. Test visibility choices, taller-bar toggle, reopening, and persistence
+  after reload. In-game layout and acceptance remain pending.
+- Local Lua suites passed before deployment. Version remains 0.1.0; no release
+  ZIP update or publication. Actual client build was not captured.
+
 ## Unreleased: AddOns settings menu
 
 - Added EverXP to Esc > Options > AddOns with direct visibility and bar-height
