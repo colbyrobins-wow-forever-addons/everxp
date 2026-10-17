@@ -35,7 +35,7 @@ Choices persist across reloads. Height changes requested during combat apply
 after combat ends. The taller layout needs testing with your action-bar and
 reputation layout; use `normal` to revert. There are no addon dependencies.
 
-## Installation for testing
+## Installation
 
 ### Upgrading from Forever XP
 
@@ -63,8 +63,8 @@ another addon; this addon does not override other addons' bar visibility.
 
 ## Development and verification
 
-This is an unversioned development addon, tracked by the containing Git
-repository. No release archive or deployment is implied by its creation.
+Release 0.1.0 packages the runtime deployed as Git commit `3e387fb`.
+The user authorized release preparation after test deployment on 2026-10-17.
 Run both `tests/ever_xp_test.lua` and `tests/ever_xp_settings_test.lua`
 from the repository root with Lua 5.1.
 

@@ -2,6 +2,7 @@
 ## Title: EverXP
 ## Notes: Current XP, progress percentage, and XP till level on Blizzard's XP bar.
 ## Author: Colby
+## Version: 0.1.0
 ## SavedVariables: EverXPDB
 
 XPText.lua

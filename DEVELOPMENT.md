@@ -1,5 +1,18 @@
 # Development and release workflow
 
+## 2026-10-17: 0.1.0 release preparation
+
+- User requested an upload build after test deployment; treated as acceptance
+  and authorization for the initial 0.1.0 release. Detailed in-game scenarios
+  and client build were not supplied; no independent in-game test is claimed.
+- Runtime Lua files remain identical to tested deployment commit `3e387fb`.
+  Only version metadata and documentation changed for this release.
+- Both Lua 5.1 suites and TOC reference checks passed. Git comparison confirmed
+  the runtime Lua files are unchanged from `3e387fb`.
+- Release archive: `dist/EverXP-0.1.0.zip`, from local tag `v0.1.0`, containing
+  only `EverXP/`, its runtime files, README, and changelog.
+- Keep archives ignored. Public upload and publication remain separate.
+
 ## 2026-10-17: EverXP test deployment
 
 - Deployed clean source commit `3e387fb` to
