@@ -1,5 +1,17 @@
 # Development and release workflow
 
+## Unreleased: AddOns settings menu
+
+- Added EverXP to Esc > Options > AddOns with direct visibility and bar-height
+  controls. Registration supports modern Settings and legacy Interface Options,
+  retries on addon/world events, and avoids duplicate categories.
+- The optional `/everxp` shortcut opens the menu; a standalone window remains
+  available when no supported options menu API exists. Preferences save and
+  apply immediately, with bar height still deferred during combat.
+- Both Lua 5.1 suites passed, including menu registration, reentry, direct edits,
+  API availability, and shortcut routing. In-game layout and interaction need
+  acceptance. Version remains 0.1.0; existing release ZIP is unchanged.
+
 ## 2026-10-17: 0.1.0 release preparation
 
 - User requested an upload build after test deployment; treated as acceptance

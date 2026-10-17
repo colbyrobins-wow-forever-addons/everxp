@@ -13,6 +13,7 @@ function methods:Show()
     if self.scripts.OnShow then self.scripts.OnShow(self) end
 end
 function methods:IsShown() return self.shown end
+function methods:Hide() self.shown = false end
 for _, name in ipairs({"SetSize", "SetPoint", "SetFrameStrata", "SetClampedToScreen",
     "SetMovable", "EnableMouse", "RegisterForDrag", "StartMoving", "StopMovingOrSizing",
     "SetWidth", "SetJustifyH", "RegisterEvent"}) do methods[name] = function() end end
@@ -54,3 +55,51 @@ local reopened = addon.OpenSettings(GetSettings, Apply)
 assert(reopened == window and #UISpecialFrames == 1, "Reopen reuses window and Escape registration")
 assert(window.mouseover.checked and not window.tall.checked, "Reopen reflects current saved preferences")
 io.write("EverXP settings tests passed.\n")
+
+local function CheckMenu(modern)
+    local menuAddon = {}
+    local registered, opened, count
+    count = 0
+    Settings, InterfaceOptions_AddCategory, InterfaceOptionsFrame_OpenToCategory = nil, nil, nil
+    if modern then
+        Settings = {
+            RegisterCanvasLayoutCategory = function(frame, name)
+                assert(name == "EverXP" and frame.name == name)
+                registered = frame
+                return {GetID = function() return 42 end}
+            end,
+            RegisterAddOnCategory = function() count = count + 1 end,
+            OpenToCategory = function(id) opened = id end,
+        }
+    else
+        InterfaceOptions_AddCategory = function(frame)
+            registered = frame
+            count = count + 1
+        end
+        InterfaceOptionsFrame_OpenToCategory = function(frame) opened = frame end
+    end
+    assert(loadfile("EverXP/Settings.lua"))("EverXP", menuAddon)
+    local menu = menuAddon.RegisterSettings(GetSettings, Apply)
+    assert(menu == registered and not menu:IsShown(), "Register without opening settings")
+    assert(menuAddon.RegisterSettings(GetSettings, Apply) == menu and count == 1,
+        "Repeated addon events must not duplicate the menu")
+    menu:Show()
+    assert(menu.mouseover.checked == db.mouseoverOnly and menu.tall.checked == db.tall)
+    local previous = applied
+    menu.always.scripts.OnClick(menu.always)
+    assert(not db.mouseoverOnly and applied == previous + 1, "Menu applies preferences directly")
+    db.mouseoverOnly = true
+    menu:Show()
+    assert(menu.mouseover.checked, "Reopening reflects current preferences")
+    menuAddon.OpenSettings(GetSettings, Apply)
+    assert(opened == (modern and 42 or menu), "Shortcut opens the registered menu")
+end
+CheckMenu(true)
+CheckMenu(false)
+Settings, InterfaceOptions_AddCategory, InterfaceOptionsFrame_OpenToCategory = nil, nil, nil
+local delayedAddon = {}
+assert(loadfile("EverXP/Settings.lua"))("EverXP", delayedAddon)
+assert(delayedAddon.RegisterSettings(GetSettings, Apply) == nil, "Unavailable options API is safe")
+InterfaceOptions_AddCategory = function() end
+assert(delayedAddon.RegisterSettings(GetSettings, Apply), "Retry when options API becomes available")
+io.write("EverXP options menu tests passed.\n")

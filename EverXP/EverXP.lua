@@ -75,15 +75,17 @@ local function Attach()
     return next(bindings) ~= nil
 end
 
+local function ApplySettings()
+    Attach()
+    StyleAll()
+    Update()
+end
+
 SLASH_EVERXP1 = "/everxp"
 SlashCmdList.EVERXP = function(input)
     local command = (input or ""):lower():match("^%s*(.-)%s*$")
     if command == "" or command == "settings" then
-        addon.OpenSettings(Settings, function()
-            Attach()
-            StyleAll()
-            Update()
-        end)
+        addon.OpenSettings(Settings, ApplySettings)
         return
     end
     local settings = Settings()
@@ -120,6 +122,9 @@ SlashCmdList.EVERXP = function(input)
 end
 
 events:SetScript("OnEvent", function(_, event, unit)
+    if event == "ADDON_LOADED" or event == "PLAYER_ENTERING_WORLD" then
+        addon.RegisterSettings(Settings, ApplySettings)
+    end
     if event == "PLAYER_XP_UPDATE" and unit and unit ~= "player" then return end
     if Attach() then
         if event == "ADDON_LOADED" or event == "PLAYER_REGEN_ENABLED"

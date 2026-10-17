@@ -18,11 +18,13 @@ percentage, XP to next level, and exact rested bonus XP.
 The tooltip uses Blizzard's default screen anchor rather than floating above the bar.
 Disable EverXP and reload to restore Blizzard's text behavior.
 
-## Display commands
+## Settings menu
 
-Run `/everxp` (or `/everxp settings`) to open the movable settings window.
+Open **Esc > Options > AddOns > EverXP** to change display settings.
 Choose **Always show XP text** or **Show XP text only on mouseover**, and toggle
-**Use a taller XP bar**. Changes save automatically. Close with the X or Escape.
+**Use a taller XP bar**. Changes save automatically.
+The optional `/everxp` shortcut also opens this menu. On clients without an
+options registration API, the shortcut opens a standalone settings window.
 
 The following shortcuts remain available:
 

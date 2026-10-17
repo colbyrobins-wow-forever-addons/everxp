@@ -1,4 +1,9 @@
 local addon = {}
+local registrations = 0
+addon.RegisterSettings = function(getSettings, apply)
+    assert(type(getSettings) == "function" and type(apply) == "function")
+    registrations = registrations + 1
+end
 assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
 assert(addon.FormatXP(12500, 20000) == "12,500 / 20,000 XP -- 62.5% -- 7,500 XP till level")
 assert(addon.FormatXP(0, 400) == "0 / 400 XP -- 0.0% -- 400 XP till level")
@@ -241,4 +246,5 @@ RunScenario(false, true, true)
 RunScenario(false, false, false, true)
 RunScenario(true, false, false, true)
 RunScenario(false, true, false, true)
+assert(registrations > 0, "Register the menu from addon lifecycle events")
 io.write("EverXP tests passed.\n")
