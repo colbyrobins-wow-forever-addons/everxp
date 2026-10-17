@@ -1,5 +1,20 @@
 # Development and release workflow
 
+## 2026-10-17: EverXP test deployment
+
+- Deployed clean source commit `3e387fb` to
+  `C:/Program Files (x86)/World of Warcraft/_classic_beta_/Interface/AddOns/EverXP`.
+  All six files matched source SHA-256 hashes.
+- Moved the previous ForeverXP installation outside AddOns and verified its
+  backup hashes at
+  `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-3e387fb-a094b63a4d3849928bdeddd498fdfde9/ForeverXP`.
+- WoW was running. Saved variables were left untouched; EverXP starts with
+  defaults unless its settings already exist. Restart the client to discover
+  the renamed folder, enable EverXP, and test `/everxp` settings and XP updates.
+- Both Lua suites passed before deployment. In-game testing and acceptance
+  remain pending. Interface 16001; actual running client build not captured.
+- No version assignment, release ZIP, or publication.
+
 ## 2026-10-17: EverXP rename
 
 - Current addon name, installation folder, TOC, entry point, UI identifiers,
