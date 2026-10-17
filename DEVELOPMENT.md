@@ -1,5 +1,18 @@
 # Development and release workflow
 
+## 2026-10-17: EverXP rename
+
+- Current addon name, installation folder, TOC, entry point, UI identifiers,
+  commands, test filenames, and artwork filenames use EverXP.
+- Install `EverXP/` and use `/everxp`. Saved settings now use `EverXPDB`.
+  See the addon README for migrating existing saved settings.
+- Package only `EverXP/` into ignored `dist/`. Release version and in-game
+  acceptance remain pending. No deployment or publication performed.
+- Earlier entries below retain the names and paths used at the time.
+- Local validation: both Lua 5.1 suites pass using Lupa 2.8 installed in this
+  project's ignored `.test-deps/`. Checks include renamed slash registration
+  and settings title. In-game rename and saved-settings migration remain untested.
+
 ## 2026-10-17: Standalone project migration
 
 - Moved the unchanged ForeverXP folder and both focused Lua test suites from

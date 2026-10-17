@@ -4,11 +4,11 @@ local bindings = {}
 local warned = false
 
 local function Settings()
-    if type(ForeverXPDB) ~= "table" then ForeverXPDB = {} end
-    ForeverXPDB.mode = nil -- Retire the previous compact/full preference.
-    ForeverXPDB.tall = ForeverXPDB.tall == true
-    ForeverXPDB.mouseoverOnly = ForeverXPDB.mouseoverOnly == true
-    return ForeverXPDB
+    if type(EverXPDB) ~= "table" then EverXPDB = {} end
+    EverXPDB.mode = nil -- Retire the previous compact/full preference.
+    EverXPDB.tall = EverXPDB.tall == true
+    EverXPDB.mouseoverOnly = EverXPDB.mouseoverOnly == true
+    return EverXPDB
 end
 
 local function StyleAll()
@@ -75,8 +75,8 @@ local function Attach()
     return next(bindings) ~= nil
 end
 
-SLASH_FOREVERXP1 = "/foreverxp"
-SlashCmdList.FOREVERXP = function(input)
+SLASH_EVERXP1 = "/everxp"
+SlashCmdList.EVERXP = function(input)
     local command = (input or ""):lower():match("^%s*(.-)%s*$")
     if command == "" or command == "settings" then
         addon.OpenSettings(Settings, function()
@@ -92,14 +92,14 @@ SlashCmdList.FOREVERXP = function(input)
     elseif command == "always" then settings.mouseoverOnly = false
     elseif command == "mouseover" then settings.mouseoverOnly = true
     elseif command ~= "status" then
-        DEFAULT_CHAT_FRAME:AddMessage("Forever XP: /foreverxp settings | status | always | mouseover | tall | normal")
+        DEFAULT_CHAT_FRAME:AddMessage("EverXP: /everxp settings | status | always | mouseover | tall | normal")
         return
     end
     Attach()
     StyleAll()
     Update()
     if command ~= "status" then
-        DEFAULT_CHAT_FRAME:AddMessage("Forever XP: "
+        DEFAULT_CHAT_FRAME:AddMessage("EverXP: "
             .. (settings.mouseoverOnly and "text on mouseover, " or "text always visible, ")
             .. (settings.tall and "taller" or "normal") .. " bar."
             .. ((InCombatLockdown and InCombatLockdown()) and " Layout applies after combat." or ""))
@@ -111,10 +111,10 @@ SlashCmdList.FOREVERXP = function(input)
         if bar:IsShown() then visible = visible + 1 end
     end
     DEFAULT_CHAT_FRAME:AddMessage(string.format(
-        "Forever XP: %d XP bars attached, %d shown. %s", count, visible,
+        "EverXP: %d XP bars attached, %d shown. %s", count, visible,
         addon.FormatXP(UnitXP("player"), UnitXPMax("player")) or "XP unavailable."))
     if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("XPForever") then
-        DEFAULT_CHAT_FRAME:AddMessage("Forever XP: XPForever is loaded and can hide Blizzard's XP bar. "
+        DEFAULT_CHAT_FRAME:AddMessage("EverXP: XPForever is loaded and can hide Blizzard's XP bar. "
             .. "Disable XPForever and reload to use Blizzard's bar.")
     end
 end
@@ -128,8 +128,8 @@ events:SetScript("OnEvent", function(_, event, unit)
     elseif event == "PLAYER_ENTERING_WORLD" and not warned
         and not (InCombatLockdown and InCombatLockdown()) then
         warned = true
-        DEFAULT_CHAT_FRAME:AddMessage("|cffffd36aForever XP:|r Blizzard's XP bar was not found. "
-            .. "Run /foreverxp status for attachment status.")
+        DEFAULT_CHAT_FRAME:AddMessage("|cffffd36aEverXP:|r Blizzard's XP bar was not found. "
+            .. "Run /everxp status for attachment status.")
     end
 end)
 

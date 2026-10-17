@@ -1,10 +1,10 @@
 ## Interface: 16001
-## Title: Forever XP
+## Title: EverXP
 ## Notes: Current XP, progress percentage, and XP till level on Blizzard's XP bar.
 ## Author: Colby
-## SavedVariables: ForeverXPDB
+## SavedVariables: EverXPDB
 
 XPText.lua
 Presentation.lua
 Settings.lua
-ForeverXP.lua
+EverXP.lua

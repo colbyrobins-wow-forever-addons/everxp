@@ -25,14 +25,15 @@ CreateFrame = function()
     frame.Text, frame.TitleText = Widget(), Widget()
     return frame
 end
-assert(loadfile("ForeverXP/Settings.lua"))("ForeverXP", addon)
+assert(loadfile("EverXP/Settings.lua"))("EverXP", addon)
 local db = {mouseoverOnly = false, tall = false}
 local applied = 0
 local function GetSettings() return db end
 local function Apply() applied = applied + 1 end
 local window = addon.OpenSettings(GetSettings, Apply)
+assert(window.TitleText.text == "EverXP", "Show the renamed addon title")
 assert(window.shown and window.always.checked and not window.mouseover.checked)
-assert(#UISpecialFrames == 1 and UISpecialFrames[1] == "ForeverXPSettingsWindow")
+assert(#UISpecialFrames == 1 and UISpecialFrames[1] == "EverXPSettingsWindow")
 window.mouseover.scripts.OnClick(window.mouseover)
 assert(db.mouseoverOnly and window.mouseover.checked and not window.always.checked)
 window.mouseover.checked = false
@@ -52,4 +53,4 @@ db = {mouseoverOnly = true, tall = false}
 local reopened = addon.OpenSettings(GetSettings, Apply)
 assert(reopened == window and #UISpecialFrames == 1, "Reopen reuses window and Escape registration")
 assert(window.mouseover.checked and not window.tall.checked, "Reopen reflects current saved preferences")
-io.write("Forever XP settings tests passed.\n")
+io.write("EverXP settings tests passed.\n")

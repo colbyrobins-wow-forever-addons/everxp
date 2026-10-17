@@ -1,5 +1,5 @@
 local addon = {}
-assert(loadfile("ForeverXP/XPText.lua"))("ForeverXP", addon)
+assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
 assert(addon.FormatXP(12500, 20000) == "12,500 / 20,000 XP -- 62.5% -- 7,500 XP till level")
 assert(addon.FormatXP(0, 400) == "0 / 400 XP -- 0.0% -- 400 XP till level")
 assert(addon.FormatXP(1000000, 2000000) == "1,000,000 / 2,000,000 XP -- 50.0% -- 1,000,000 XP till level")
@@ -20,7 +20,7 @@ assert(addon.XPDetails(0, 400, 21, -5).rested == 0)
 
 local function RunScenario(late, combat, globalLabel, modern)
     local current, maximum = 12500, 20000
-    ForeverXPDB = {mode = "compact"}
+    EverXPDB = {mode = "compact"}
     local level, rested = 21, 4000
     UnitLevel = function() return level end
     GetXPExhaustion = function() return rested end
@@ -98,9 +98,10 @@ local function RunScenario(late, combat, globalLabel, modern)
         tooltip:SetOwner(owner)
         tooltip.defaultAnchored = true
     end
-    assert(loadfile("ForeverXP/Presentation.lua"))("ForeverXP", addon)
+    assert(loadfile("EverXP/Presentation.lua"))("EverXP", addon)
     hooks = 0
-    assert(loadfile("ForeverXP/ForeverXP.lua"))("ForeverXP", addon)
+    assert(loadfile("EverXP/EverXP.lua"))("EverXP", addon)
+    assert(SLASH_EVERXP1 == "/everxp", "Register the renamed slash command")
     if late or combat then
         assert(hooks == 0, "No attachment until the bar is ready outside combat")
         handler(nil, "PLAYER_ENTERING_WORLD")
@@ -113,7 +114,7 @@ local function RunScenario(late, combat, globalLabel, modern)
         handler(nil, late and "ADDON_LOADED" or "PLAYER_REGEN_ENABLED")
     end
     assert(text.value == Expected(current, maximum) and text.shown)
-    assert(ForeverXPDB.mode == nil, "Old compact preference is retired")
+    assert(EverXPDB.mode == nil, "Old compact preference is retired")
     assert(text.value:find("12,500 / 20,000 XP", 1, true), "Full XP totals appear without hover")
     handler(nil, "ADDON_LOADED")
     assert(hooks == 5, "Repeated addon loads do not duplicate hooks")
@@ -191,46 +192,46 @@ local function RunScenario(late, combat, globalLabel, modern)
     bar.scripts.OnEnter(bar)
     bar.scripts.OnLeave()
     assert(text.value == Expected(current, maximum) and not GameTooltip.shown)
-    SlashCmdList.FOREVERXP("compact")
-    assert(ForeverXPDB.mode == nil and text.value == Expected(current, maximum),
+    SlashCmdList.EVERXP("compact")
+    assert(EverXPDB.mode == nil and text.value == Expected(current, maximum),
         "Retired command cannot enable compact mode")
     combat = true
-    SlashCmdList.FOREVERXP("tall")
+    SlashCmdList.EVERXP("tall")
     assert(height == 13, "Height changes defer in combat")
     combat = false
     handler(nil, "PLAYER_REGEN_ENABLED")
     assert(height == 18, "Deferred height applies outside combat")
-    SlashCmdList.FOREVERXP("normal")
+    SlashCmdList.EVERXP("normal")
     assert(height == 13, "Normal mode restores the captured bar height")
-    SlashCmdList.FOREVERXP("mouseover")
-    assert(ForeverXPDB.mouseoverOnly and not text.shown, "Mouseover option hides idle text")
+    SlashCmdList.EVERXP("mouseover")
+    assert(EverXPDB.mouseoverOnly and not text.shown, "Mouseover option hides idle text")
     text:Show()
     text:SetShown(true)
     handler(nil, "PLAYER_XP_UPDATE", "player")
     assert(not text.shown, "Native text refreshes cannot override mouseover-only setting")
     handler(nil, "ADDON_LOADED")
-    assert(ForeverXPDB.mouseoverOnly and not text.shown, "Saved visibility survives normalization")
+    assert(EverXPDB.mouseoverOnly and not text.shown, "Saved visibility survives normalization")
     combat = true
     bar.scripts.OnEnter(bar)
     assert(text.shown and text.value == Expected(current, maximum) and GameTooltip.shown,
         "Mouseover shows full details and tooltip during combat")
     bar.scripts.OnLeave()
     assert(not text.shown and not GameTooltip.shown, "Mouse leave hides only text and tooltip")
-    SlashCmdList.FOREVERXP("always")
-    assert(not ForeverXPDB.mouseoverOnly and text.shown, "Always mode applies immediately in combat")
+    SlashCmdList.EVERXP("always")
+    assert(not EverXPDB.mouseoverOnly and text.shown, "Always mode applies immediately in combat")
     combat = false
     local previousMessages = messages
     C_AddOns = {IsAddOnLoaded = function(name) return name == "XPForever" end}
     local opened = 0
     addon.OpenSettings = function(getSettings, apply)
         opened = opened + 1
-        assert(getSettings() == ForeverXPDB)
+        assert(getSettings() == EverXPDB)
         apply()
     end
-    SlashCmdList.FOREVERXP()
-    SlashCmdList.FOREVERXP("settings")
+    SlashCmdList.EVERXP()
+    SlashCmdList.EVERXP("settings")
     assert(opened == 2, "Bare command and settings command open the window")
-    SlashCmdList.FOREVERXP("status")
+    SlashCmdList.EVERXP("status")
     assert(messages == previousMessages + 2, "Status reports attachment and loaded XPForever conflict")
 end
 
@@ -240,4 +241,4 @@ RunScenario(false, true, true)
 RunScenario(false, false, false, true)
 RunScenario(true, false, false, true)
 RunScenario(false, true, false, true)
-io.write("Forever XP tests passed.\n")
+io.write("EverXP tests passed.\n")

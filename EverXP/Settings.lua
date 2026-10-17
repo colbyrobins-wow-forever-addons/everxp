@@ -3,7 +3,7 @@ local window
 
 function addon.OpenSettings(getSettings, apply)
     if not window then
-        window = CreateFrame("Frame", "ForeverXPSettingsWindow", UIParent, "BasicFrameTemplateWithInset")
+        window = CreateFrame("Frame", "EverXPSettingsWindow", UIParent, "BasicFrameTemplateWithInset")
         window:SetSize(440, 300)
         window:SetPoint("CENTER")
         window:SetFrameStrata("DIALOG")
@@ -13,8 +13,8 @@ function addon.OpenSettings(getSettings, apply)
         window:RegisterForDrag("LeftButton")
         window:SetScript("OnDragStart", window.StartMoving)
         window:SetScript("OnDragStop", window.StopMovingOrSizing)
-        window.TitleText:SetText("Forever XP")
-        UISpecialFrames[#UISpecialFrames + 1] = "ForeverXPSettingsWindow"
+        window.TitleText:SetText("EverXP")
+        UISpecialFrames[#UISpecialFrames + 1] = "EverXPSettingsWindow"
 
         local function Text(text, y, font)
             local label = window:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
