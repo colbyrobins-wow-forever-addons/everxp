@@ -1,0 +1,99 @@
+# Development and release workflow
+
+## 2026-10-17: Standalone project migration
+
+- Moved the unchanged ForeverXP folder and both focused Lua test suites from
+  `../wow-addons-pallysealcooldowns`. Original Git history remains in that
+  repository; latest addon change: `5db969d0ce62d007ed85d79c0c7f94a871a90d2f`.
+- Preserve the `ForeverXP` installation directory and `ForeverXPDB` saved variable.
+- No runtime changes, version assignment, deployment, or publication.
+- Run the two `tests/*_test.lua` files from this project root with Lua 5.1.
+  Attempted the migration check using the original project's Lupa Lua 5.1 runtime;
+  access to `.test-deps/lupa/__init__.py` was denied even with escalation, so
+  the tests could not run. Prior passing runs are recorded below.
+- In-game acceptance of the latest settings changes remains pending. After
+  acceptance and release preparation authorization, assign release metadata,
+  rerun checks, and package only `ForeverXP/` under ignored `dist/`.
+- Commit focused changes after relevant checks. Never commit local dependencies,
+  build archives, or deployment backups. Push and publish only when requested.
+
+## Previous development history
+
+### 2026-10-16: Forever XP settings window
+
+- `/foreverxp` and `/foreverxp settings` open a movable window with mutually
+  exclusive always/mouseover visibility choices and a taller-bar checkbox.
+  Changes save and apply immediately; height changes still defer in combat.
+  The window supports Escape/close and refreshes saved values when reopened.
+- Diagnostic output moved to `/foreverxp status`; existing setting shortcuts
+  remain available. All ten Lua 5.1 suites pass, including window control state,
+  callback application, reopening, combat notices, and slash-command routing.
+- Actual client layout and interaction remain pending in-game verification.
+
+### 2026-10-16: XP text visibility setting
+
+- Added saved `/foreverxp always` (default) and `/foreverxp mouseover` options.
+  The full text format and default-position tooltip are preserved. Only the
+  text hides when idle in mouseover mode; the XP bar remains visible.
+- Focused Lua coverage verifies native refresh suppression, hover/leave,
+  persistence through settings normalization, and switching during combat.
+  In-game verification remains pending.
+
+### 2026-10-16: one permanent full XP display
+
+- Full styled XP totals, percentage, and XP to next level now show at all times.
+  Hover changes only the tooltip. Removed compact/full commands and retired
+  the saved mode preference; tall/normal height choices remain available.
+- Focused Forever XP Lua 5.1 suite covers full text without hover, unchanged
+  text on hover/leave, and migration from the old compact preference.
+  In-game confirmation remains pending.
+
+### 2026-10-16: Forever XP default tooltip position
+
+- Use Blizzard's default screen tooltip anchor for expanded XP details instead
+  of anchoring above the bar. Retains ownership for refresh and leave handling.
+- Focused Forever XP Lua 5.1 suite passes, including default-anchor coverage.
+  In-game positioning confirmation remains pending.
+
+### 2026-10-16: Forever XP presentation and tooltip
+
+- User confirmed the container discovery repair works, then requested styled
+  compact/full text, optional taller bar, and expanded hover information.
+- Compact default: gold percentage and soft-white XP remaining/next level;
+  hover expands current/required XP. Text uses an outline and subtle shadow.
+- Tooltip shows current/required XP, percentage, next-level XP, and rested bonus
+  XP. Includes rested tick hover and guards against delayed native tooltip text
+  overwrites. It never replaces unrelated owned tooltips during XP updates.
+- Saved `/foreverxp compact|full` and `/foreverxp tall|normal` controls. Normal
+  height remains the default; tall is 18 pixels minimum. Height/font changes
+  defer during combat; native bar colors and rested indicator remain intact.
+- All nine Lua 5.1 suites pass, including hover transitions, tooltip refreshes,
+  formatting, combat-deferred height, and restoring original height. Visual fit,
+  tooltip behavior, tall-bar layout, and persistence still need in-game retest.
+
+### 2026-10-16: Forever XP bar discovery repair
+
+- First in-game report: addon loaded but did not change the bar. Initial
+  discovery only supported `MainMenuExpBar`; installed XPForever code identifies
+  the newer status-tracking manager and its per-container experience bars.
+- Added discovery and independent bindings for all manager XP bar copies,
+  including reputation layout changes, plus native SetShown handling.
+- Added `/foreverxp` attachment/XP status and a warning when XPForever is loaded.
+  XPForever is installed and its code hides Blizzard's bar; whether it is enabled
+  in the user's current session is not known. Other addons are left unchanged.
+- All nine Lua suites pass, now including newer container discovery, late
+  loading, combat deferral, multiple XP copies, and the conflict diagnostic.
+  Actual client verification remains pending after redeployment.
+
+### 2026-10-16: Forever XP development addon
+
+- Added the independent `ForeverXP` addon for interface 16001. It changes the
+  existing Blizzard XP label to current/maximum XP, percentage, and XP till
+  level. The text remains visible while Blizzard shows the XP bar.
+- Uses post-hooks on the existing label; leaves bar fill, layout, rested XP,
+  tooltips, and CVars intact. Requires the default `MainMenuExpBar`; does not
+  claim compatibility with replacement action bars.
+- All nine Lua 5.1 suites passed through Lupa, including the new formatting and
+  event tests. See `ForeverXP/README.md` for installation and in-game checks.
+- No deployment or in-game verification yet. No release version or archive
+  assigned. Pally Seal Cooldowns source and release version are unchanged.
