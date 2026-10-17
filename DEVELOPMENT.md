@@ -1,5 +1,17 @@
 # Development and release workflow
 
+## 2026-10-17: 0.1.1 release preparation
+
+- User requested a new release after settings-menu test deployment, treated
+  as acceptance and release authorization. Detailed in-game results and client
+  build were not supplied; no independent in-game validation is claimed.
+- Runtime remains identical to deployed commit `549cad1`; only release metadata
+  and documentation change. Earlier pending-test entries remain historical.
+- Package `EverXP/` from local tag `v0.1.1` as `dist/EverXP-0.1.1.zip`.
+  Keep the previous archive intact. No upload or publication requested.
+- Both Lua 5.1 suites and TOC reference checks passed; Git comparison verified
+  unchanged runtime Lua files against `549cad1`.
+
 ## 2026-10-17: Settings menu test deployment
 
 - Deployed clean commit `549cad1` to

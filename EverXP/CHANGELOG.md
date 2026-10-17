@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 - 2026-10-17
+
+- Change display settings from Esc > Options > AddOns > EverXP.
+- Choose XP text visibility and bar height directly from the menu; changes
+  save automatically.
+- The optional `/everxp` shortcut now opens the registered settings menu.
+- Support modern and legacy options menus, with a standalone window fallback.
+
 ## 0.1.0 - 2026-10-17
 
 - Initial EverXP release for WoW Forever beta (interface 16001).

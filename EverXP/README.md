@@ -65,7 +65,7 @@ another addon; this addon does not override other addons' bar visibility.
 
 ## Development and verification
 
-Release 0.1.0 packages the runtime deployed as Git commit `3e387fb`.
+Release 0.1.1 packages the runtime deployed as Git commit `549cad1`.
 The user authorized release preparation after test deployment on 2026-10-17.
 Run both `tests/ever_xp_test.lua` and `tests/ever_xp_settings_test.lua`
 from the repository root with Lua 5.1.
