@@ -1,5 +1,17 @@
 # Development and release workflow
 
+## 2026-11-04: New WoW Forever installation deployment
+
+- Deployed clean source commit `d23c4c2` (version 0.1.1) to
+  `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`.
+- No existing EverXP directory was present, so no backup was needed.
+  All seven deployed files matched source SHA-256 hashes. Saved settings
+  and other addons were untouched.
+- Both Lua 5.1 test suites and TOC reference checks passed locally.
+  In-game verification remains pending; launch the new client, enable EverXP,
+  and check XP display and `/everxp` settings.
+- No version change, release archive, tag, or publication.
+
 ## 2026-10-17: 0.1.1 release preparation
 
 - User requested a new release after settings-menu test deployment, treated
