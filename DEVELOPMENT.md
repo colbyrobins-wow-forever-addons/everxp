@@ -2,6 +2,11 @@
 
 ## 2026-11-05: Correct divider removal after in-game feedback
 
+- Deployed clean correction commit `94eea49` to the WoW Forever EverXP directory;
+  all seven source files verified by SHA-256. Previous files backed up and verified:
+  `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-94eea49-0f6461a2e01a4119b17f6ddeef350a6e`.
+  Saved settings unchanged. Reload the UI for the retest.
+
 - User reported that `ac35bc4` changed colors but left divider lines visible.
   Removed the fill override so Blizzard supplies the original XP/rested colors.
 - Hide Classic container border artwork while its XP bar is shown; segment
