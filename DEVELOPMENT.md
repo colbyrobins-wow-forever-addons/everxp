@@ -1,5 +1,17 @@
 # Development and release workflow
 
+## 2026-11-05: Replacement bar test deployment
+
+- Deployed clean source commit `eb8b56d` to
+  `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`.
+  All eight deployed files matched source SHA-256 hashes.
+- All seven previous files backed up and hash-verified at
+  `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-eb8b56d-6ef2564f98dd43e78517849637b8601c`.
+- Saved settings unchanged. Reload, open `/everxp`, select the solid replacement,
+  and test the color picker, including Cancel and persistence after reload.
+  In-game validation and acceptance remain pending.
+- Version remains 0.1.1; no release archive, tag, or publication.
+
 ## 2026-11-05: Optional replacement bar and color picker
 
 - Added default/replacement mode choices and a replacement RGB color picker.
