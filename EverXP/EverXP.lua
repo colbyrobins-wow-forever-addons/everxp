@@ -51,6 +51,11 @@ local function AttachBar(bar, label)
     bar:HookScript("OnShow", Refresh)
     bar:HookScript("OnHide", Refresh)
     addon.HookXPHover(binding, Refresh)
+    if bar.UpdateStatusBarTextures then
+        hooksecurefunc(bar, "UpdateStatusBarTextures", function()
+            addon.SolidXP(binding)
+        end)
+    end
     addon.StyleXP(binding, Settings())
 end
 

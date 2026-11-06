@@ -40,6 +40,14 @@ local function RunScenario(late, combat, globalLabel, modern)
     function text:Hide() self.shown = false end
     function text:SetShown(value) self.shown = value end
     local bar = {shown = true, scripts = {}}
+    local fill = modern and {} or bar
+    if modern then bar.StatusBar = fill end
+    function fill:SetStatusBarTexture(value) self.texture = value end
+    bar.ExhaustionLevelFillBar = {SetTexture = function(self, value) self.texture = value end}
+    function bar:UpdateStatusBarTextures()
+        fill.texture = "segmented"
+        self.ExhaustionLevelFillBar.texture = "segmented-rested"
+    end
     function bar:IsShown() return self.shown end
     function bar:HookScript(event, callback)
         local previous = self.scripts[event]
@@ -122,7 +130,11 @@ local function RunScenario(late, combat, globalLabel, modern)
     assert(EverXPDB.mode == nil, "Old compact preference is retired")
     assert(text.value:find("12,500 / 20,000 XP", 1, true), "Full XP totals appear without hover")
     handler(nil, "ADDON_LOADED")
-    assert(hooks == 5, "Repeated addon loads do not duplicate hooks")
+    assert(hooks == 6, "Repeated addon loads do not duplicate hooks")
+    assert(fill.texture == "Interface\\Buttons\\WHITE8X8")
+    bar:UpdateStatusBarTextures()
+    assert(fill.texture == "Interface\\Buttons\\WHITE8X8", "Native refresh keeps XP solid")
+    assert(bar.ExhaustionLevelFillBar.texture == fill.texture, "Rested fill stays solid")
     current = 15000
     handler(nil, "PLAYER_XP_UPDATE", "pet")
     assert(text.value == Expected(12500, maximum), "Other units are ignored")

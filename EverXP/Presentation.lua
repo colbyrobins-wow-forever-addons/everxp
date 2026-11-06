@@ -2,6 +2,17 @@ local _, addon = ...
 local tooltipUpdating = false
 local hovered
 
+function addon.SolidXP(binding)
+    local bar = binding.bar
+    local fill = bar.StatusBar or bar
+    if fill.SetStatusBarTexture then
+        fill:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    end
+    if bar.ExhaustionLevelFillBar and bar.ExhaustionLevelFillBar.SetTexture then
+        bar.ExhaustionLevelFillBar:SetTexture("Interface\\Buttons\\WHITE8X8")
+    end
+end
+
 function addon.ReadXP()
     return addon.XPDetails(UnitXP("player"), UnitXPMax("player"),
         UnitLevel("player"), GetXPExhaustion())
@@ -33,6 +44,7 @@ end
 
 function addon.StyleXP(binding, settings)
     if InCombatLockdown and InCombatLockdown() then return end
+    addon.SolidXP(binding)
     local label = binding.label
     if label.GetFont then
         local font, size = label:GetFont()

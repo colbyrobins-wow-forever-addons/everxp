@@ -1,5 +1,17 @@
 # Development and release workflow
 
+## 2026-11-05: Solid XP fill
+
+- Replace the XP and rested fill textures with a continuous solid texture.
+  Reapply after native texture refreshes; retain native color and XP values.
+- Both Lua 5.1 suites passed through the local Lupa runtime, including
+  regression coverage for legacy/manager bars and native texture refreshes.
+  TOC file references and `git diff --check` passed.
+- In-game appearance remains pending. Check normal/tall heights, rested and
+  unrested colors, XP gains, and reputation layout changes after deployment.
+- No deployment or version change. Identify this development build by its
+  Git commit; version remains 0.1.1.
+
 ## 2026-11-04: New WoW Forever installation deployment
 
 - Deployed clean source commit `d23c4c2` (version 0.1.1) to
