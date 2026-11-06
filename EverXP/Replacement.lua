@@ -1,0 +1,96 @@
+local _, addon = ...
+
+function addon.NormalizeColor(db)
+    local color = type(db.barColor) == "table" and db.barColor or {}
+    local defaults = {0.58, 0.2, 0.85}
+    for i = 1, 3 do
+        if not addon.IsNumber(color[i]) then color[i] = defaults[i] end
+        color[i] = math.max(0, math.min(1, color[i]))
+    end
+    db.barColor = color
+end
+
+-- Suppress visual regions, leaving Blizzard's layout and visibility logic running.
+local function Suppress(binding, region)
+    if not region or not region.SetAlpha or binding.nativeAlphas[region] then return end
+    local state = {alpha = region:GetAlpha()}
+    binding.nativeAlphas[region] = state
+    hooksecurefunc(region, "SetAlpha", function(_, alpha)
+        if state.updating then return end
+        state.alpha = alpha
+        if binding.replacementActive then
+            state.updating = true
+            region:SetAlpha(0)
+            state.updating = false
+        end
+    end)
+end
+
+local function CreateReplacement(binding)
+    local native = binding.bar
+    local frame = CreateFrame("Frame", nil, binding.container or native:GetParent())
+    frame:Hide()
+    frame:SetPoint("TOPLEFT", native, "TOPLEFT")
+    frame:SetPoint("BOTTOMRIGHT", native, "BOTTOMRIGHT")
+    frame:SetFrameLevel(native:GetFrameLevel() + 5)
+    frame:EnableMouse(true)
+    local background = frame:CreateTexture(nil, "BACKGROUND")
+    background:SetAllPoints()
+    background:SetColorTexture(0.04, 0.04, 0.04, 1)
+    local function Fill(level)
+        local fill = CreateFrame("StatusBar", nil, frame)
+        fill:SetAllPoints()
+        fill:SetFrameLevel(frame:GetFrameLevel() + level)
+        fill:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+        fill:EnableMouse(false)
+        return fill
+    end
+    frame.rested = Fill(1)
+    frame.fill = Fill(2)
+    frame.text = frame.fill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    frame.text:SetPoint("CENTER")
+    local font, size = frame.text:GetFont()
+    frame.text:SetFont(font, math.max(size or 12, 12), "OUTLINE")
+    frame.text:SetShadowColor(0, 0, 0, 0.8)
+    frame.text:SetShadowOffset(1, -1)
+    local hover = {bar = frame, label = frame.text}
+    addon.HookXPHover(hover, function() addon.UpdateReplacement(binding, binding.settings) end)
+    binding.replacementFrame, binding.replacementHover = frame, hover
+    binding.nativeAlphas = {}
+    Suppress(binding, native)
+    Suppress(binding, binding.label)
+    if binding.container and binding.container.GetRegions then
+        for _, region in ipairs({binding.container:GetRegions()}) do Suppress(binding, region) end
+    end
+end
+
+function addon.UpdateReplacement(binding, settings)
+    binding.settings = settings
+    local combat = InCombatLockdown and InCombatLockdown()
+    if settings.replacement and not binding.replacementFrame and not combat then
+        CreateReplacement(binding)
+    end
+    local frame = binding.replacementFrame
+    if not frame then return end
+    -- Defer switching modes during combat, but continue updating XP and color.
+    if not combat then binding.useReplacement = settings.replacement end
+    local data = addon.ReadXP()
+    binding.replacementActive = binding.useReplacement and binding.bar:IsShown() and data ~= nil
+    for region, state in pairs(binding.nativeAlphas) do
+        state.updating = true
+        region:SetAlpha(binding.replacementActive and 0 or state.alpha)
+        state.updating = false
+    end
+    frame:SetShown(binding.replacementActive)
+    if not binding.replacementActive then return end
+    local color = settings.barColor
+    frame.fill:SetStatusBarColor(color[1], color[2], color[3], 1)
+    frame.fill:SetMinMaxValues(0, data.maximum)
+    frame.fill:SetValue(data.current)
+    frame.rested:SetStatusBarColor(color[1], color[2], color[3], 0.35)
+    frame.rested:SetMinMaxValues(0, data.maximum)
+    frame.rested:SetValue(math.min(data.maximum, data.current + (data.rested or 0)))
+    frame.text:SetText(addon.StyledXP(data))
+    frame.text:SetShown(not settings.mouseoverOnly or binding.replacementHover.hovered)
+    if binding.replacementHover.hovered then addon.ShowXPTooltip(binding.replacementHover) end
+end

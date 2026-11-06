@@ -112,6 +112,7 @@ local function RunScenario(late, combat, globalLabel, modern)
         tooltip.defaultAnchored = true
     end
     assert(loadfile("EverXP/Presentation.lua"))("EverXP", addon)
+    assert(loadfile("EverXP/Replacement.lua"))("EverXP", addon)
     hooks = 0
     assert(loadfile("EverXP/EverXP.lua"))("EverXP", addon)
     assert(SLASH_EVERXP1 == "/everxp", "Register the renamed slash command")
@@ -257,25 +258,5 @@ RunScenario(false, true, true)
 RunScenario(false, false, false, true)
 RunScenario(true, false, false, true)
 RunScenario(false, true, false, true)
--- Container artwork must follow XP visibility without changing shared rep borders.
-local visible = true
-local function Texture(alpha)
-    return {alpha = alpha, GetAlpha = function(self) return self.alpha end,
-        SetAlpha = function(self, value) self.alpha = value end}
-end
-local main, standalone = Texture(1), Texture(0.7)
-local binding = {bar = {IsShown = function() return visible end},
-    container = {MainMenuBarTextures = {main}, StandaloneTextures = {standalone}}}
-addon.SolidXP(binding)
-assert(main.alpha == 0 and standalone.alpha == 0, "Hide both Classic border styles")
-addon.SolidXP(binding)
-visible = false
-addon.SolidXP(binding)
-assert(main.alpha == 1 and standalone.alpha == 0.7, "Restore original artwork for other bars")
-visible = true
-addon.SolidXP(binding)
-assert(main.alpha == 0 and standalone.alpha == 0, "Hide dividers when XP returns")
-addon.SolidXP({bar = binding.bar, container = {}})
-addon.SolidXP({bar = binding.bar})
 assert(registrations > 0, "Register the menu from addon lifecycle events")
 io.write("EverXP tests passed.\n")

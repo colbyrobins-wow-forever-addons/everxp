@@ -1,5 +1,24 @@
 # Development and release workflow
 
+## 2026-11-05: Optional replacement bar and color picker
+
+- Added default/replacement mode choices and a replacement RGB color picker.
+  Default remains Blizzard's bar; removed unsuccessful divider modifications.
+  Replacement uses solid fills, lighter rested preview, existing text and hover
+  details, and native position/height. Mode and height changes defer in combat.
+- Native bar and container regions are visually suppressed only while a valid
+  replacement is shown; native alpha updates are captured for restoration.
+  Blizzard's layout/visibility logic stays active; reputation artwork restores
+  when XP hides. Color preview and Cancel work with modern and legacy pickers.
+- All three Lua 5.1 test files passed through local Lupa, including mode changes,
+  native alpha refresh/restoration, unavailable XP, rested clamping, mouseover,
+  malformed color normalization, and picker preview/cancel. TOC references and
+  whitespace checks passed. No in-game verification or deployment of this feature.
+- In-game checklist: both mode choices, color wheel preview/OK/Cancel and reload
+  persistence, normal/tall heights, XP gains and rested XP, hover tooltip,
+  reputation switching, and mode changes during combat. Confirm no default
+  divider artwork remains visible in replacement mode. Version stays 0.1.1.
+
 ## 2026-11-05: Correct divider removal after in-game feedback
 
 - Deployed clean correction commit `94eea49` to the WoW Forever EverXP directory;

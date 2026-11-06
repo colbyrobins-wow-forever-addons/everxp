@@ -4,6 +4,8 @@ InCombatLockdown = function() return combat end
 UIParent = {}
 UISpecialFrames = {}
 local methods = {}
+function methods:SetEnabled(value) self.enabled = value end
+function methods:SetColorTexture(...) self.color = {...} end
 function methods:SetText(text) self.text = text end
 function methods:SetChecked(checked) self.checked = checked end
 function methods:GetChecked() return self.checked end
@@ -21,6 +23,7 @@ local function Widget()
     return setmetatable({scripts = {}}, {__index = methods})
 end
 function methods:CreateFontString() return Widget() end
+function methods:CreateTexture() return Widget() end
 CreateFrame = function()
     local frame = Widget()
     frame.Text, frame.TitleText = Widget(), Widget()
@@ -103,3 +106,26 @@ assert(delayedAddon.RegisterSettings(GetSettings, Apply) == nil, "Unavailable op
 InterfaceOptions_AddCategory = function() end
 assert(delayedAddon.RegisterSettings(GetSettings, Apply), "Retry when options API becomes available")
 io.write("EverXP options menu tests passed.\n")
+
+-- Color previews save immediately and cancel restores the opening color.
+db.barColor = {0.3, 0.4, 0.5}
+ColorPickerFrame = {Hide = function() end,
+    GetColorRGB = function() return 0.8, 0.1, 0.2 end,
+    SetupColorPickerAndShow = function(self, info) self.info = info end}
+window.replacement.scripts.OnClick(window.replacement)
+assert(db.replacement and window.color.enabled)
+window.color.scripts.OnClick()
+ColorPickerFrame.info.swatchFunc()
+assert(db.barColor[1] == 0.8 and window.swatch.color[1] == 0.8)
+ColorPickerFrame.info.cancelFunc()
+assert(db.barColor[1] == 0.3)
+window.defaultBar.scripts.OnClick(window.defaultBar)
+assert(not db.replacement and not window.color.enabled)
+ColorPickerFrame.SetupColorPickerAndShow = nil
+ColorPickerFrame.SetColorRGB = function() end
+ColorPickerFrame.Show = function() end
+window.color.scripts.OnClick()
+ColorPickerFrame.func()
+assert(db.barColor[1] == 0.8)
+ColorPickerFrame.cancelFunc()
+assert(db.barColor[1] == 0.3)

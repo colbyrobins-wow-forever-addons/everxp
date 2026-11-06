@@ -1,0 +1,75 @@
+local addon = {}
+assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
+assert(loadfile("EverXP/Replacement.lua"))("EverXP", addon)
+local combat = false
+InCombatLockdown = function() return combat end
+local methods = {}
+local function Widget() return setmetatable({alpha = 1, shown = true}, {__index = methods}) end
+function methods:GetAlpha() return self.alpha end
+function methods:SetAlpha(value) self.alpha = value end
+function methods:IsShown() return self.shown end
+function methods:SetShown(value) self.shown = value end
+function methods:Hide() self.shown = false end
+function methods:GetFrameLevel() return 1 end
+function methods:GetParent() return {} end
+function methods:GetRegions() return self.border end
+function methods:CreateTexture() return Widget() end
+function methods:CreateFontString() return Widget() end
+function methods:GetFont() return "font", 10 end
+function methods:SetValue(value) self.value = value end
+function methods:SetMinMaxValues(low, high) self.maximum = high end
+function methods:SetStatusBarColor(...) self.color = {...} end
+for _, name in ipairs({"SetPoint", "SetAllPoints", "SetFrameLevel", "EnableMouse",
+    "SetColorTexture", "SetStatusBarTexture", "SetText", "SetFont", "SetShadowColor",
+    "SetShadowOffset"}) do methods[name] = function() end end
+CreateFrame = function() return Widget() end
+hooksecurefunc = function(object, method, callback)
+    local original = object[method]
+    object[method] = function(...) original(...); callback(...) end
+end
+addon.HookXPHover = function(binding, refresh) binding.refresh = refresh end
+addon.ShowXPTooltip = function() end
+local data = addon.XPDetails(100, 400, 10, 200)
+addon.ReadXP = function() return data end
+local binding = {bar = Widget(), container = Widget()}
+binding.container.border = Widget()
+local db = {replacement = false, barColor = {2, -1, "bad"}}
+addon.NormalizeColor(db)
+assert(db.barColor[1] == 1 and db.barColor[2] == 0 and db.barColor[3] == 0.85)
+addon.UpdateReplacement(binding, db)
+assert(not binding.replacementFrame, "Default mode creates no replacement")
+db.replacement = true
+combat = true
+addon.UpdateReplacement(binding, db)
+assert(not binding.replacementFrame, "Creation defers in combat")
+combat = false
+addon.UpdateReplacement(binding, db)
+local frame = binding.replacementFrame
+assert(frame.shown and binding.bar.alpha == 0 and binding.container.border.alpha == 0)
+assert(frame.fill.value == 100 and frame.rested.value == 300 and frame.fill.maximum == 400)
+binding.bar:SetAlpha(0.6)
+assert(binding.bar.alpha == 0, "Native refresh cannot restore the original visual")
+db.mouseoverOnly = true
+addon.UpdateReplacement(binding, db)
+assert(not frame.text.shown)
+binding.replacementHover.hovered = true
+binding.replacementHover.refresh()
+assert(frame.text.shown)
+combat = true
+db.replacement = false
+data.current = 250
+addon.UpdateReplacement(binding, db)
+assert(frame.shown and frame.fill.value == 250 and frame.rested.value == 400)
+combat = false
+addon.UpdateReplacement(binding, db)
+assert(not frame.shown and binding.bar.alpha == 0.6 and binding.container.border.alpha == 1)
+db.replacement = true
+addon.UpdateReplacement(binding, db)
+binding.bar.shown = false
+addon.UpdateReplacement(binding, db)
+assert(not frame.shown and binding.container.border.alpha == 1, "Reputation artwork restored")
+binding.bar.shown = true
+data = nil
+addon.UpdateReplacement(binding, db)
+assert(not frame.shown and binding.bar.alpha == 0.6, "Unavailable XP restores native visuals")
+io.write("EverXP replacement tests passed.\n")

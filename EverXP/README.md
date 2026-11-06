@@ -18,6 +18,20 @@ percentage, XP to next level, and exact rested bonus XP.
 The tooltip uses Blizzard's default screen anchor rather than floating above the bar.
 Disable EverXP and reload to restore Blizzard's text behavior.
 
+## Replacement bar
+
+The default mode keeps Blizzard's XP bar. Enable **Use a solid replacement bar**
+under `/everxp` settings for a continuous bar in the same position and size.
+Click **Choose replacement color** to open the color picker. Changes preview
+immediately; Cancel restores the previous color. The chosen RGB color is saved.
+A lighter area in the same color previews rested XP. Existing XP text, hover
+information, and taller-bar settings also apply to the replacement.
+
+Switching back restores Blizzard's visuals. Bar mode and height changes defer
+until combat ends. The replacement follows Blizzard's XP visibility and layout;
+reputation bars retain their original visuals. Disable EverXP and reload to
+restore all native visuals. Replacement appearance needs in-game validation.
+
 ## Settings menu
 
 Open **Esc > Options > AddOns > EverXP** to change display settings.

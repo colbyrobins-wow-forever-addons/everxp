@@ -2,6 +2,31 @@ local _, addon = ...
 local window
 local panel, category
 
+local function PickColor(window)
+    local picker = ColorPickerFrame
+    if not picker then return end
+    picker:Hide()
+    local db = window.getSettings()
+    local original = {unpack(db.barColor)}
+    local function ApplyColor(r, g, b)
+        db.barColor = {r, g, b}
+        window.apply()
+        window:Refresh()
+    end
+    local info = {r = original[1], g = original[2], b = original[3], hasOpacity = false,
+        swatchFunc = function() ApplyColor(picker:GetColorRGB()) end,
+        cancelFunc = function() ApplyColor(unpack(original)) end}
+    if picker.SetupColorPickerAndShow then
+        picker:SetupColorPickerAndShow(info)
+    else
+        picker.func = nil
+        picker.hasOpacity = false
+        picker:SetColorRGB(info.r, info.g, info.b)
+        picker.func, picker.cancelFunc = info.swatchFunc, info.cancelFunc
+        picker:Show()
+    end
+end
+
 local function BuildControls(window)
     local function Text(text, y, font)
         local label = window:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
@@ -27,15 +52,30 @@ local function BuildControls(window)
     window.mouseover = Check("Show XP text only on mouseover", -102, function(db) db.mouseoverOnly = true end)
     Text("Bar appearance", -154, "GameFontNormal")
     window.tall = Check("Use a taller XP bar", -176, function(db, checked) db.tall = checked end)
-    Text("Full XP details and the hover tooltip are available with either visibility option.", -220)
-    window.notice = Text("", -260)
+    window.defaultBar = Check("Use Blizzard's default bar", -214, function(db) db.replacement = false end)
+    window.replacement = Check("Use a solid replacement bar", -246, function(db) db.replacement = true end)
+    window.color = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+    window.color:SetPoint("TOPLEFT", 24, -286)
+    window.color:SetSize(190, 24)
+    window.color:SetText("Choose replacement color")
+    window.color:SetScript("OnClick", function() PickColor(window) end)
+    window.swatch = window.color:CreateTexture(nil, "OVERLAY")
+    window.swatch:SetPoint("LEFT", window.color, "RIGHT", 12, 0)
+    window.swatch:SetSize(24, 24)
+    Text("The lighter area previews rested XP in your chosen color.", -326)
+    window.notice = Text("", -366)
     function window:Refresh()
         local db = self.getSettings()
         self.always:SetChecked(not db.mouseoverOnly)
         self.mouseover:SetChecked(db.mouseoverOnly)
         self.tall:SetChecked(db.tall)
+        self.defaultBar:SetChecked(not db.replacement)
+        self.replacement:SetChecked(db.replacement)
+        local color = db.barColor or {0.58, 0.2, 0.85}
+        self.swatch:SetColorTexture(color[1], color[2], color[3], 1)
+        self.color:SetEnabled(db.replacement and ColorPickerFrame ~= nil)
         self.notice:SetText(InCombatLockdown and InCombatLockdown()
-            and "Saved. Bar height changes apply after combat." or "Changes apply immediately and are saved automatically.")
+            and "Saved. Bar mode and height changes apply after combat." or "Changes apply immediately and are saved automatically.")
     end
     window:SetScript("OnShow", function(self) self:Refresh() end)
     window:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -54,7 +94,7 @@ function addon.OpenSettings(getSettings, apply)
     end
     if not window then
         window = CreateFrame("Frame", "EverXPSettingsWindow", UIParent, "BasicFrameTemplateWithInset")
-        window:SetSize(440, 300)
+        window:SetSize(440, 410)
         window:SetPoint("CENTER")
         window:SetFrameStrata("DIALOG")
         window:SetClampedToScreen(true)

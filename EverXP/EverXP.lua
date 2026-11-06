@@ -8,6 +8,8 @@ local function Settings()
     EverXPDB.mode = nil -- Retire the previous compact/full preference.
     EverXPDB.tall = EverXPDB.tall == true
     EverXPDB.mouseoverOnly = EverXPDB.mouseoverOnly == true
+    EverXPDB.replacement = EverXPDB.replacement == true
+    addon.NormalizeColor(EverXPDB)
     return EverXPDB
 end
 
@@ -17,6 +19,7 @@ end
 
 local function UpdateBinding(binding)
     if binding.updating then return end
+    addon.UpdateReplacement(binding, Settings())
     local bar, label = binding.bar, binding.label
     local text = addon.StyledXP(addon.ReadXP())
     binding.updating = true
@@ -41,7 +44,6 @@ local function AttachBar(bar, label, container)
     local binding = {bar = bar, label = label, container = container}
     bindings[bar] = binding
     local function Refresh()
-        addon.SolidXP(binding)
         UpdateBinding(binding)
     end
     -- Post-hooks preserve Blizzard's handlers and restore our text after its
