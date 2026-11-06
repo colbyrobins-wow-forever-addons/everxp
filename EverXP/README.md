@@ -25,8 +25,10 @@ under `/everxp` settings for a continuous bar in the same position and size.
 A thin gray outline marks the full bar width, including the empty portion.
 Click **Choose replacement color** to open the color picker. Changes preview
 immediately; Cancel restores the previous color. The chosen RGB color is saved.
-A lighter area in the same color previews rested XP. Existing XP text, hover
-information, and taller-bar settings also apply to the replacement.
+A lighter area in the same color previews rested XP. Existing XP text and hover
+information also apply to the replacement. Use **Replacement bar height** to
+choose 8–32 pixels in one-pixel steps. The height is saved and grows upward from
+the bar's bottom edge. The taller default-bar checkbox controls Blizzard's bar.
 
 Switching back restores Blizzard's visuals. Bar mode and height changes defer
 until combat ends. The replacement follows Blizzard's XP visibility and layout;

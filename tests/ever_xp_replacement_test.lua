@@ -16,12 +16,13 @@ function methods:GetRegions() return self.border end
 function methods:CreateTexture() return Widget() end
 function methods:CreateFontString() return Widget() end
 function methods:GetFont() return "font", 10 end
+function methods:SetHeight(value) self.height = value end
 function methods:SetValue(value) self.value = value end
 function methods:SetMinMaxValues(low, high) self.maximum = high end
 function methods:SetStatusBarColor(...) self.color = {...} end
 for _, name in ipairs({"SetPoint", "SetAllPoints", "SetFrameLevel", "EnableMouse",
     "SetColorTexture", "SetStatusBarTexture", "SetText", "SetFont", "SetShadowColor",
-    "SetShadowOffset", "SetWidth", "SetHeight"}) do methods[name] = function() end end
+    "SetShadowOffset", "SetWidth"}) do methods[name] = function() end end
 CreateFrame = function() return Widget() end
 hooksecurefunc = function(object, method, callback)
     local original = object[method]
@@ -45,6 +46,11 @@ assert(not binding.replacementFrame, "Creation defers in combat")
 combat = false
 addon.UpdateReplacement(binding, db)
 local frame = binding.replacementFrame
+assert(frame.height == 13)
+assert(addon.ReplacementHeight({replacementHeight = 100}) == 32)
+assert(addon.ReplacementHeight({replacementHeight = -5}) == 8)
+assert(addon.ReplacementHeight({replacementHeight = "bad", tall = true}) == 18)
+assert(addon.ReplacementHeight({replacementHeight = 20.7}) == 21)
 assert(frame.shown and binding.bar.alpha == 0 and binding.container.border.alpha == 0)
 assert(frame.fill.value == 100 and frame.rested.value == 300 and frame.fill.maximum == 400)
 binding.bar:SetAlpha(0.6)
@@ -56,12 +62,15 @@ binding.replacementHover.hovered = true
 binding.replacementHover.refresh()
 assert(frame.text.shown)
 combat = true
+db.replacementHeight = 30
 db.replacement = false
 data.current = 250
 addon.UpdateReplacement(binding, db)
 assert(frame.shown and frame.fill.value == 250 and frame.rested.value == 400)
+assert(frame.height == 13, "Height changes defer during combat")
 combat = false
 addon.UpdateReplacement(binding, db)
+assert(frame.height == 30)
 assert(not frame.shown and binding.bar.alpha == 0.6 and binding.container.border.alpha == 1)
 db.replacement = true
 addon.UpdateReplacement(binding, db)

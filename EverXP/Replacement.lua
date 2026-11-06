@@ -1,5 +1,11 @@
 local _, addon = ...
 
+function addon.ReplacementHeight(db)
+    local height = db.replacementHeight
+    if not addon.IsNumber(height) then height = db.tall and 18 or 13 end
+    return math.max(8, math.min(32, math.floor(height + 0.5)))
+end
+
 function addon.NormalizeColor(db)
     local color = type(db.barColor) == "table" and db.barColor or {}
     local defaults = {0.58, 0.2, 0.85}
@@ -30,7 +36,7 @@ local function CreateReplacement(binding)
     local native = binding.bar
     local frame = CreateFrame("Frame", nil, binding.container or native:GetParent())
     frame:Hide()
-    frame:SetPoint("TOPLEFT", native, "TOPLEFT")
+    frame:SetPoint("BOTTOMLEFT", native, "BOTTOMLEFT")
     frame:SetPoint("BOTTOMRIGHT", native, "BOTTOMRIGHT")
     frame:SetFrameLevel(native:GetFrameLevel() + 5)
     frame:EnableMouse(true)
@@ -91,7 +97,10 @@ function addon.UpdateReplacement(binding, settings)
     local frame = binding.replacementFrame
     if not frame then return end
     -- Defer switching modes during combat, but continue updating XP and color.
-    if not combat then binding.useReplacement = settings.replacement end
+    if not combat then
+        binding.useReplacement = settings.replacement
+        frame:SetHeight(addon.ReplacementHeight(settings))
+    end
     local data = addon.ReadXP()
     binding.replacementActive = binding.useReplacement and binding.bar:IsShown() and data ~= nil
     for region, state in pairs(binding.nativeAlphas) do

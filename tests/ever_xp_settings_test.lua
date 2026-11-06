@@ -1,9 +1,15 @@
 local addon = {}
+assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
+assert(loadfile("EverXP/Replacement.lua"))("EverXP", addon)
 local combat = false
 InCombatLockdown = function() return combat end
 UIParent = {}
 UISpecialFrames = {}
 local methods = {}
+function methods:SetValue(value)
+    self.value = value
+    if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, value) end
+end
 function methods:SetEnabled(value) self.enabled = value end
 function methods:SetColorTexture(...) self.color = {...} end
 function methods:SetText(text) self.text = text end
@@ -18,7 +24,7 @@ function methods:IsShown() return self.shown end
 function methods:Hide() self.shown = false end
 for _, name in ipairs({"SetSize", "SetPoint", "SetFrameStrata", "SetClampedToScreen",
     "SetMovable", "EnableMouse", "RegisterForDrag", "StartMoving", "StopMovingOrSizing",
-    "SetWidth", "SetJustifyH", "RegisterEvent"}) do methods[name] = function() end end
+    "SetWidth", "SetJustifyH", "RegisterEvent", "SetMinMaxValues", "SetValueStep", "SetObeyStepOnDrag"}) do methods[name] = function() end end
 local function Widget()
     return setmetatable({scripts = {}}, {__index = methods})
 end
@@ -27,6 +33,7 @@ function methods:CreateTexture() return Widget() end
 CreateFrame = function()
     local frame = Widget()
     frame.Text, frame.TitleText = Widget(), Widget()
+    frame.Low, frame.High = Widget(), Widget()
     return frame
 end
 assert(loadfile("EverXP/Settings.lua"))("EverXP", addon)
@@ -60,7 +67,7 @@ assert(window.mouseover.checked and not window.tall.checked, "Reopen reflects cu
 io.write("EverXP settings tests passed.\n")
 
 local function CheckMenu(modern)
-    local menuAddon = {}
+    local menuAddon = {ReplacementHeight = addon.ReplacementHeight}
     local registered, opened, count
     count = 0
     Settings, InterfaceOptions_AddCategory, InterfaceOptionsFrame_OpenToCategory = nil, nil, nil
@@ -100,7 +107,7 @@ end
 CheckMenu(true)
 CheckMenu(false)
 Settings, InterfaceOptions_AddCategory, InterfaceOptionsFrame_OpenToCategory = nil, nil, nil
-local delayedAddon = {}
+local delayedAddon = {ReplacementHeight = addon.ReplacementHeight}
 assert(loadfile("EverXP/Settings.lua"))("EverXP", delayedAddon)
 assert(delayedAddon.RegisterSettings(GetSettings, Apply) == nil, "Unavailable options API is safe")
 InterfaceOptions_AddCategory = function() end
@@ -129,3 +136,12 @@ ColorPickerFrame.func()
 assert(db.barColor[1] == 0.8)
 ColorPickerFrame.cancelFunc()
 assert(db.barColor[1] == 0.3)
+
+local previous = applied
+window.height:SetValue(28)
+assert(db.replacementHeight == 28 and applied == previous + 1)
+assert(window.heightLabel.text:find("28 px", 1, true))
+window.height:SetValue(100)
+assert(db.replacementHeight == 32)
+window.height:SetValue(1)
+assert(db.replacementHeight == 8)

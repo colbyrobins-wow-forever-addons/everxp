@@ -1,5 +1,16 @@
 # Development and release workflow
 
+## 2026-11-05: Replacement height control
+
+- Added a saved replacement height slider, bounded to 8–32 pixels in integer
+  steps. Defaults to the previous 13/18-pixel preference until adjusted.
+  Default-bar height retains its existing checkbox. Replacement height grows
+  upward from the native bottom edge and applies after combat ends.
+- All three Lua 5.1 test files passed, including bounds, malformed preferences,
+  rounding, slider refresh recursion prevention, and combat deferral.
+  Whitespace checks passed. Border/slider appearance still needs in-game testing.
+- No deployment or release version change.
+
 ## 2026-11-05: Replacement bar outline
 
 - Added a thin gray outline around the full replacement frame so the empty
