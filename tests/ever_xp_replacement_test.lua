@@ -21,7 +21,7 @@ function methods:SetMinMaxValues(low, high) self.maximum = high end
 function methods:SetStatusBarColor(...) self.color = {...} end
 for _, name in ipairs({"SetPoint", "SetAllPoints", "SetFrameLevel", "EnableMouse",
     "SetColorTexture", "SetStatusBarTexture", "SetText", "SetFont", "SetShadowColor",
-    "SetShadowOffset"}) do methods[name] = function() end end
+    "SetShadowOffset", "SetWidth", "SetHeight"}) do methods[name] = function() end end
 CreateFrame = function() return Widget() end
 hooksecurefunc = function(object, method, callback)
     local original = object[method]

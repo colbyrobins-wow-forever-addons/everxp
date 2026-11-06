@@ -22,6 +22,7 @@ Disable EverXP and reload to restore Blizzard's text behavior.
 
 The default mode keeps Blizzard's XP bar. Enable **Use a solid replacement bar**
 under `/everxp` settings for a continuous bar in the same position and size.
+A thin gray outline marks the full bar width, including the empty portion.
 Click **Choose replacement color** to open the color picker. Changes preview
 immediately; Cancel restores the previous color. The chosen RGB color is saved.
 A lighter area in the same color previews rested XP. Existing XP text, hover

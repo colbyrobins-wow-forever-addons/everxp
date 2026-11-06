@@ -47,6 +47,24 @@ local function CreateReplacement(binding)
     end
     frame.rested = Fill(1)
     frame.fill = Fill(2)
+    -- Anchor the outline to the full frame, independent of XP/rested fill values.
+    frame.border = {}
+    for _, side in ipairs({"TOP", "BOTTOM", "LEFT", "RIGHT"}) do
+        local edge = frame.fill:CreateTexture(nil, "OVERLAY")
+        edge:SetColorTexture(0.65, 0.65, 0.65, 1)
+        if side == "TOP" or side == "BOTTOM" then
+            local offset = side == "TOP" and 1 or -1
+            edge:SetPoint(side .. "LEFT", frame, side .. "LEFT", -1, offset)
+            edge:SetPoint(side .. "RIGHT", frame, side .. "RIGHT", 1, offset)
+            edge:SetHeight(1)
+        else
+            local offset = side == "LEFT" and -1 or 1
+            edge:SetPoint("TOP" .. side, frame, "TOP" .. side, offset, 0)
+            edge:SetPoint("BOTTOM" .. side, frame, "BOTTOM" .. side, offset, 0)
+            edge:SetWidth(1)
+        end
+        frame.border[side] = edge
+    end
     frame.text = frame.fill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.text:SetPoint("CENTER")
     local font, size = frame.text:GetFont()

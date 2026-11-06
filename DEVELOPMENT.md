@@ -1,5 +1,13 @@
 # Development and release workflow
 
+## 2026-11-05: Replacement bar outline
+
+- Added a thin gray outline around the full replacement frame so the empty
+  portion and total bar extent remain visible. Edges follow the frame's size
+  independently of current/rested XP and the selected fill color.
+- All three Lua 5.1 test files and whitespace checks passed locally.
+  In-game visual verification remains pending. No deployment or version change.
+
 ## 2026-11-05: Replacement bar test deployment
 
 - Deployed clean source commit `eb8b56d` to
