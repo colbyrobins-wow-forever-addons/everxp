@@ -1,5 +1,17 @@
 # Development and release workflow
 
+## 2026-11-05: 0.2.0 release preparation
+
+- User requested packaging after test deployment of `1153d78`; treated as
+  acceptance and release authorization. Detailed in-game results/client build
+  were not provided; no independent in-game verification is claimed.
+- Runtime Lua files remain identical to deployed commit `1153d78`. Updated the
+  version, addon description, README, and changelog for changes since 0.1.1.
+- All three Lua 5.1 test files, TOC references, and whitespace checks passed.
+- Package `EverXP/` from local tag `v0.2.0` as `dist/EverXP-0.2.0.zip`;
+  verify archive paths and contents against tagged source. Preserve old ZIPs.
+- No upload, push, or publication requested.
+
 ## 2026-11-05: Border and height slider test deployment
 
 - Deployed clean source commit `1153d78` to
@@ -14,7 +26,7 @@
 
 ## 2026-11-05: Replacement height control
 
-- Added a saved replacement height slider, bounded to 8–32 pixels in integer
+- Added a saved replacement height slider, bounded to 8â€“32 pixels in integer
   steps. Defaults to the previous 13/18-pixel preference until adjusted.
   Default-bar height retains its existing checkbox. Replacement height grows
   upward from the native bottom edge and applies after combat ends.

@@ -1,104 +1,73 @@
 # EverXP
 
-Adds configurable XP text to Blizzard's existing XP bar in WoW Forever beta
-(interface 16001). Works independently of Pally Seal Cooldowns, on any class.
+EverXP adds clear XP details and a customizable experience bar to WoW Forever
+(interface 16001). Keep Blizzard's default XP bar or choose a solid replacement
+with your own color and height. Works on any class with no addon dependencies.
 
-Text: `12,500 / 20,000 XP • 62.5% • 7,500 to level 22`
+## Features
 
-The bar has one display format, shown always (default) or only on mouseover.
-Hovering also opens the detailed tooltip. Previous compact/full preferences
-are removed automatically.
+- Show current/required XP, percentage complete, and XP to the next level.
+- Keep XP text always visible or show it only on mouseover.
+- Choose Blizzard's default bar or a continuous replacement without segment lines.
+- Pick the replacement color using the color picker, with live preview and Cancel.
+- See the replacement's full extent with a thin gray border, even at low XP.
+- Adjust replacement height from 8 to 32 pixels in one-pixel steps.
+- Preview rested XP as a lighter area in your selected color.
+- Hover for current XP, level progress, remaining XP, and rested bonus details.
+- Save preferences automatically between sessions.
 
-The denominator is the total XP required for the level; the final number is
-remaining XP. Updates on XP gains, level changes, login, and Blizzard text
-refreshes. Gold percentage, soft-white numbers, a thin outline, and subtle
-shadow improve readability. Keeps the bar's native fill, rested indicator,
-position, and visibility. The expanded tooltip shows current/required XP,
-percentage, XP to next level, and exact rested bonus XP.
-The tooltip uses Blizzard's default screen anchor rather than floating above the bar.
-Disable EverXP and reload to restore Blizzard's text behavior.
+## Settings and commands
 
-## Replacement bar
+Open **Esc > Options > AddOns > EverXP**, or type `/everxp`.
+Blizzard's default bar is selected initially. Select **Use a solid replacement
+bar** to enable the replacement, then use **Choose replacement color** and
+**Replacement bar height** to customize it. The height grows upward from the
+bar's bottom edge. **Use a taller default XP bar** controls Blizzard's bar.
 
-The default mode keeps Blizzard's XP bar. Enable **Use a solid replacement bar**
-under `/everxp` settings for a continuous bar in the same position and size.
-A thin gray outline marks the full bar width, including the empty portion.
-Click **Choose replacement color** to open the color picker. Changes preview
-immediately; Cancel restores the previous color. The chosen RGB color is saved.
-A lighter area in the same color previews rested XP. Existing XP text and hover
-information also apply to the replacement. Use **Replacement bar height** to
-choose 8�32 pixels in one-pixel steps. The height is saved and grows upward from
-the bar's bottom edge. The taller default-bar checkbox controls Blizzard's bar.
+Both modes support always-visible or mouseover-only text and the detailed
+hover tooltip. Switching back to the default mode restores Blizzard's visuals.
+Bar mode and height changes requested during combat apply after combat ends.
 
-Switching back restores Blizzard's visuals. Bar mode and height changes defer
-until combat ends. The replacement follows Blizzard's XP visibility and layout;
-reputation bars retain their original visuals. Disable EverXP and reload to
-restore all native visuals. Replacement appearance needs in-game validation.
+- `/everxp` or `/everxp settings`: open settings.
+- `/everxp always`: keep XP text visible.
+- `/everxp mouseover`: show XP text on hover.
+- `/everxp tall`: use a taller default bar (at least 18 pixels).
+- `/everxp normal`: restore the original default-bar height.
+- `/everxp status`: report attached XP bars and current XP.
 
-## Settings menu
+Until a replacement height is explicitly selected, it follows the previous
+normal/tall preference (13 or 18 pixels). Once selected, its height is independent.
 
-Open **Esc > Options > AddOns > EverXP** to change display settings.
-Choose **Always show XP text** or **Show XP text only on mouseover**, and toggle
-**Use a taller XP bar**. Changes save automatically.
-The optional `/everxp` shortcut also opens this menu. On clients without an
-options registration API, the shortcut opens a standalone settings window.
+## Installation and compatibility
 
-The following shortcuts remain available:
+Extract the `EverXP` folder into your WoW Forever client's `Interface/AddOns`
+folder. Enable **EverXP** on the character screen. When upgrading an existing
+installation, replace its files and reload the UI.
 
-- `/everxp always`: show XP text all the time (default).
-- `/everxp mouseover`: show XP text only while hovering the bar or rested tick.
-- `/everxp tall`: increase the bar and fill to at least 18 pixels.
-- `/everxp normal`: restore the original bar height (default).
+Both display modes rely on Blizzard's XP bar for position and visibility.
+The replacement follows its width and preserves reputation-bar behavior.
+At maximum level or with XP disabled, Blizzard may hide the XP bar; EverXP does
+not force it visible. Modern status-tracking containers and the older
+`MainMenuExpBar` are supported. Replacement action-bar addons are not supported.
+Disable XPForever when using EverXP because it can hide Blizzard's XP bar.
+Disable EverXP and reload to restore the native display.
 
-Choices persist across reloads. Height changes requested during combat apply
-after combat ends. The taller layout needs testing with your action-bar and
-reputation layout; use `normal` to revert. There are no addon dependencies.
-
-## Installation
-
-### Upgrading from Forever XP
+### Migrating from Forever XP
 
 Exit the game before replacing the old `ForeverXP` installation with `EverXP`.
-Remove the old addon folder so both copies do not run together.
-To preserve settings, back up `WTF/Account/<account>/SavedVariables/ForeverXP.lua`,
-copy it to `EverXP.lua` in the same directory, and change the saved table name
-from `ForeverXPDB` to `EverXPDB` in the copied file. Keep the backup intact.
-Without that migration, EverXP starts with default settings.
-The command is now `/everxp`.
-
-### Installing EverXP
-
-Copy this `EverXP` folder into the Forever beta client's `Interface/AddOns`
-folder. Enable **EverXP** on the character screen and log in (or reload
-if the client already recognizes the addon). It requires Blizzard's default
-XP bar; replacement action-bar addons are not supported. Both the newer
-status-tracking containers and the older `MainMenuExpBar` are supported.
-
-Run `/everxp status` to refresh attachment and report the number of XP bars found,
-their shown state, and current XP. If XPForever is loaded, the command also
-reports that conflict: XPForever hides Blizzard's XP bar. Disable XPForever and
-reload when using this addon. A shown bar may still be transparent because of
-another addon; this addon does not override other addons' bar visibility.
+Remove the old addon folder so both copies do not run together. To preserve
+settings, back up `WTF/Account/<account>/SavedVariables/ForeverXP.lua`, copy it
+to `EverXP.lua` in that directory, and rename the saved table from `ForeverXPDB`
+to `EverXPDB` in the copy. Keep the backup. Without migration, defaults apply.
 
 ## Development and verification
 
-Release 0.1.1 packages the runtime deployed as Git commit `549cad1`.
-The user authorized release preparation after test deployment on 2026-10-17.
-Run both `tests/ever_xp_test.lua` and `tests/ever_xp_settings_test.lua`
-from the repository root with Lua 5.1.
+Release 0.2.0 contains the runtime deployed for testing as commit `1153d78`.
+Release preparation was requested after that deployment on 2026-11-05.
+Detailed in-game results and the client build were not recorded; no independent
+in-game verification is claimed.
 
-Local tests cover formatting, invalid/restricted inputs, XP gains, level
-rollover, default text overwrites, hover hiding, bar visibility, late loading,
-attachment deferred during combat, tooltips, persistent full details during hover,
-and deferred/restored heights. Actual Forever beta behavior and visual
-fit still require in-game testing.
-
-In-game checklist: gain XP from kills and quests, level up, hover/leave the bar,
-toggle XP text settings, track reputation, enter combat, and reload. Check that
-the label stays legible and that the tooltip/rested fill still work. At maximum
-level or with XP disabled, Blizzard may hide the bar; this addon does not force
-it visible. Record the Git commit, client build, results, and acceptance before
-requesting a version or release.
-
-API reference inspected: Blizzard's mirrored
-[beta XP bar definition](https://github.com/Gethe/wow-ui-source/blob/classic_beta/Interface/AddOns/Blizzard_ActionBar/Classic/MainMenuBar.xml).
+Run all three `tests/*_test.lua` files from the repository root with Lua 5.1.
+Coverage includes XP formatting and updates, invalid inputs, settings, tooltips,
+mode switching, native visual restoration, color preview/cancel, height bounds,
+and combat deferral. See `DEVELOPMENT.md` in the source repository for history.

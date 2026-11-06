@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: EverXP
-## Notes: Current XP, progress percentage, and XP till level on Blizzard's XP bar.
+## Notes: XP details on the default bar or a solid replacement with custom color, border, and adjustable height.
 ## Author: Colby
-## Version: 0.1.1
+## Version: 0.2.0
 ## SavedVariables: EverXPDB
 
 XPText.lua

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 - 2026-11-05
+
+Changes since 0.1.1:
+
+- Choose between Blizzard's default XP bar and a solid replacement in settings.
+- Customize the replacement color with a color picker, live preview, and Cancel.
+- See the full replacement bar extent with a thin gray border.
+- Set replacement height from 8 to 32 pixels; the setting persists across reloads.
+- See rested XP as a lighter preview in the selected color.
+- Keep existing XP text visibility options and detailed hover information in both modes.
+- Restore native visuals when returning to the default bar or displaying reputation.
+- Defer bar mode and height changes until combat ends.
+- Update the addon description and installation/settings documentation.
+
 ## 0.1.1 - 2026-10-17
 
 - Change display settings from Esc > Options > AddOns > EverXP.
