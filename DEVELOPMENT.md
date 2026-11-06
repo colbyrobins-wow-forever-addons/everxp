@@ -1,5 +1,16 @@
 # Development and release workflow
 
+## 2026-11-05: Solid XP test deployment
+
+- Deployed clean source commit `ac35bc4` to
+  `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`.
+  All seven deployed files matched source SHA-256 hashes.
+- Previous installation backed up and hash-verified at
+  `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-ac35bc4-d8de7b0a45b84c01a04abfb0a3d31751`.
+- Saved settings untouched. Reload the UI and check the continuous fill,
+  rested colors, XP gains, and normal/tall heights. In-game acceptance pending.
+- Version remains 0.1.1; no release archive, tag, or publication.
+
 ## 2026-11-05: Solid XP fill
 
 - Replace the XP and rested fill textures with a continuous solid texture.
