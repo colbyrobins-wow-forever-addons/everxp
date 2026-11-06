@@ -2,14 +2,19 @@ local _, addon = ...
 local tooltipUpdating = false
 local hovered
 
+-- Classic's segment marks are baked into the container border artwork.
+-- The container is shared with reputation: restore its artwork when XP hides.
 function addon.SolidXP(binding)
-    local bar = binding.bar
-    local fill = bar.StatusBar or bar
-    if fill.SetStatusBarTexture then
-        fill:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-    end
-    if bar.ExhaustionLevelFillBar and bar.ExhaustionLevelFillBar.SetTexture then
-        bar.ExhaustionLevelFillBar:SetTexture("Interface\\Buttons\\WHITE8X8")
+    local container = binding.container
+    if not container then return end
+    binding.borderAlphas = binding.borderAlphas or {}
+    for _, textures in pairs({container.MainMenuBarTextures, container.StandaloneTextures}) do
+        for _, texture in ipairs(textures) do
+            if binding.borderAlphas[texture] == nil then
+                binding.borderAlphas[texture] = texture:GetAlpha()
+            end
+            texture:SetAlpha(binding.bar:IsShown() and 0 or binding.borderAlphas[texture])
+        end
     end
 end
 

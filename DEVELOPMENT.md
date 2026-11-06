@@ -1,5 +1,18 @@
 # Development and release workflow
 
+## 2026-11-05: Correct divider removal after in-game feedback
+
+- User reported that `ac35bc4` changed colors but left divider lines visible.
+  Removed the fill override so Blizzard supplies the original XP/rested colors.
+- Hide Classic container border artwork while its XP bar is shown; segment
+  marks are baked into this artwork. This also removes the decorative border.
+  Restore original artwork alpha when XP hides so reputation retains its frame.
+  Legacy bars without container artwork are left unchanged.
+- Both Lua 5.1 suites and diff whitespace checks passed. Regression checks cover
+  original fill preservation, both border styles, repeat application, XP return,
+  restoring shared artwork, and missing containers. In-game retest pending.
+- Version remains 0.1.1.
+
 ## 2026-11-05: Solid XP test deployment
 
 - Deployed clean source commit `ac35bc4` to

@@ -36,11 +36,14 @@ local function Update()
     for _, binding in pairs(bindings) do UpdateBinding(binding) end
 end
 
-local function AttachBar(bar, label)
+local function AttachBar(bar, label, container)
     if not bar or not label or bindings[bar] then return end
-    local binding = {bar = bar, label = label}
+    local binding = {bar = bar, label = label, container = container}
     bindings[bar] = binding
-    local function Refresh() UpdateBinding(binding) end
+    local function Refresh()
+        addon.SolidXP(binding)
+        UpdateBinding(binding)
+    end
     -- Post-hooks preserve Blizzard's handlers and restore our text after its
     -- XP updates, hover text, and text-visibility settings run.
     hooksecurefunc(label, "SetText", Refresh)
@@ -51,11 +54,6 @@ local function AttachBar(bar, label)
     bar:HookScript("OnShow", Refresh)
     bar:HookScript("OnHide", Refresh)
     addon.HookXPHover(binding, Refresh)
-    if bar.UpdateStatusBarTextures then
-        hooksecurefunc(bar, "UpdateStatusBarTextures", function()
-            addon.SolidXP(binding)
-        end)
-    end
     addon.StyleXP(binding, Settings())
 end
 
@@ -70,7 +68,7 @@ local function Attach()
             local bar = container.bars and container.bars[index]
             if bar then
                 AttachBar(bar, bar.OverlayFrame and bar.OverlayFrame.Text
-                    or bar.StatusBar and bar.StatusBar.TextString)
+                    or bar.StatusBar and bar.StatusBar.TextString, container)
             end
         end
     end

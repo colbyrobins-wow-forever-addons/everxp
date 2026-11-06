@@ -130,11 +130,10 @@ local function RunScenario(late, combat, globalLabel, modern)
     assert(EverXPDB.mode == nil, "Old compact preference is retired")
     assert(text.value:find("12,500 / 20,000 XP", 1, true), "Full XP totals appear without hover")
     handler(nil, "ADDON_LOADED")
-    assert(hooks == 6, "Repeated addon loads do not duplicate hooks")
-    assert(fill.texture == "Interface\\Buttons\\WHITE8X8")
+    assert(hooks == 5, "Repeated addon loads do not duplicate hooks")
     bar:UpdateStatusBarTextures()
-    assert(fill.texture == "Interface\\Buttons\\WHITE8X8", "Native refresh keeps XP solid")
-    assert(bar.ExhaustionLevelFillBar.texture == fill.texture, "Rested fill stays solid")
+    assert(fill.texture == "segmented", "Native fill texture and colors are preserved")
+    assert(bar.ExhaustionLevelFillBar.texture == "segmented-rested")
     current = 15000
     handler(nil, "PLAYER_XP_UPDATE", "pet")
     assert(text.value == Expected(12500, maximum), "Other units are ignored")
@@ -258,5 +257,25 @@ RunScenario(false, true, true)
 RunScenario(false, false, false, true)
 RunScenario(true, false, false, true)
 RunScenario(false, true, false, true)
+-- Container artwork must follow XP visibility without changing shared rep borders.
+local visible = true
+local function Texture(alpha)
+    return {alpha = alpha, GetAlpha = function(self) return self.alpha end,
+        SetAlpha = function(self, value) self.alpha = value end}
+end
+local main, standalone = Texture(1), Texture(0.7)
+local binding = {bar = {IsShown = function() return visible end},
+    container = {MainMenuBarTextures = {main}, StandaloneTextures = {standalone}}}
+addon.SolidXP(binding)
+assert(main.alpha == 0 and standalone.alpha == 0, "Hide both Classic border styles")
+addon.SolidXP(binding)
+visible = false
+addon.SolidXP(binding)
+assert(main.alpha == 1 and standalone.alpha == 0.7, "Restore original artwork for other bars")
+visible = true
+addon.SolidXP(binding)
+assert(main.alpha == 0 and standalone.alpha == 0, "Hide dividers when XP returns")
+addon.SolidXP({bar = binding.bar, container = {}})
+addon.SolidXP({bar = binding.bar})
 assert(registrations > 0, "Register the menu from addon lifecycle events")
 io.write("EverXP tests passed.\n")
