@@ -1,5 +1,17 @@
 # Development and release workflow
 
+## 2026-11-05: Border and height slider test deployment
+
+- Deployed clean source commit `1153d78` to
+  `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`.
+  All eight deployed files matched source SHA-256 hashes.
+- All eight previous files backed up and hash-verified at
+  `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-1153d78-c77952e92b6349dfb0dec201e30aaf89`.
+- Saved settings unchanged. Reload and test the full-width border and 8-32 px
+  replacement height slider under `/everxp`, including persistence and combat
+  deferral. In-game acceptance remains pending.
+- Version remains 0.1.1; no release archive, tag, or publication.
+
 ## 2026-11-05: Replacement height control
 
 - Added a saved replacement height slider, bounded to 8–32 pixels in integer
