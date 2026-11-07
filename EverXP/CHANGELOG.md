@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-11-06
 
 - Show estimated kills to the next level, based on the most recent kill's XP,
   on the bar text and in the hover tooltip.

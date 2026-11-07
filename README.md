@@ -1,7 +1,8 @@
 # EverXP
 
-EverXP for WoW Forever: clear XP details on Blizzard's default bar or a solid
-replacement with custom color, a visible border, and adjustable height (8-32 px).
+EverXP for WoW Forever: clear XP details and an estimate of kills to the next
+level on Blizzard's default bar or a solid replacement with custom color, a
+visible border, and adjustable height (8-32 px).
 
 See [addon documentation](EverXP/README.md) for features, commands, and
 installation. Install the `EverXP` directory into `Interface/AddOns`.

@@ -1,5 +1,18 @@
 # Development and release workflow
 
+## 2026-11-06: 0.3.0 release preparation
+
+- User requested packaging after the kills estimate test deployment; treated as
+  acceptance and release authorization. Detailed in-game results/client build
+  were not provided; no independent in-game verification is claimed.
+- Committed the deployed working tree unchanged as `4bc0ebf`; runtime Lua files
+  match the deployed files (line endings normalized). Updated the version,
+  addon description, READMEs, and changelog.
+- All three Lua 5.1 test files, TOC references, and whitespace checks passed.
+- Package `EverXP/` from local tag `v0.3.0` as `dist/EverXP-0.3.0.zip`;
+  verify archive paths and contents against tagged source. Preserve old ZIPs.
+- No upload, push, or publication requested.
+
 ## 2026-11-06: Kills estimate test deployment
 
 - Deployed the working tree (base commit `f0c01df` plus the uncommitted kills

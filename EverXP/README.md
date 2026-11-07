@@ -63,8 +63,9 @@ to `EverXPDB` in the copy. Keep the backup. Without migration, defaults apply.
 
 ## Development and verification
 
-Release 0.2.0 contains the runtime deployed for testing as commit `1153d78`.
-Release preparation was requested after that deployment on 2026-11-05.
+Release 0.3.0 contains the runtime deployed for testing on 2026-11-06 (base
+`f0c01df` plus the kills estimate, committed unchanged as `4bc0ebf`).
+Release preparation was requested after that deployment on 2026-11-06.
 Detailed in-game results and the client build were not recorded; no independent
 in-game verification is claimed.
 
