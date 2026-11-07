@@ -8,4 +8,5 @@ See [addon documentation](EverXP/README.md) for features, commands, and
 installation. Install the `EverXP` directory into `Interface/AddOns`.
 
 See [development history](DEVELOPMENT.md) for validation and release requirements.
+CurseForge upload metadata, description, and per-release changelogs are in `release/`.
 Listing artwork is stored separately in `assets/`.

@@ -1,5 +1,49 @@
 # Development and release workflow
 
+Features and fixes are developed and tested in game before establishing a new
+release version. Git commits track development independently of release numbers.
+
+## Development cycle
+
+1. Make a focused change and add regression coverage for changed behavior.
+2. Run the local Lua tests. Record what passed and what still needs the client.
+3. When in-game deployment is requested, back up the client's existing
+   `EverXP` folder outside the source tree, copy only the `EverXP` folder, and
+   verify the copied files. Do not bump the TOC version or build an archive.
+4. Record the base Git commit, any uncommitted changes deployed on top of it,
+   the backup path, and the scenarios to test. Record observed results and
+   untested cases honestly.
+5. Fix problems, rerun relevant tests, redeploy, and repeat until the user
+   accepts the in-game results.
+
+Run all local suites from the repository root with Lua 5.1. Recent runs used
+Lupa's Lua 5.1 runtime from the ignored `.test-deps/` folder because no
+standalone `lua` executable is installed.
+
+## Release gate
+
+After in-game acceptance and a request to prepare a release:
+
+1. Choose the next version and update the TOC, `EverXP/CHANGELOG.md`, READMEs,
+   and the CurseForge upload kit in `release/` together: a new
+   `changelog-<version>.md`, `curseforge-description.md` when features change,
+   and the current version, file name, and changelog in `UPLOAD-GUIDE.md`.
+2. Run the local suites and check that the release content matches the accepted
+   test build, apart from release metadata and documentation.
+3. Commit the release changes, tag that commit as `v<version>`, and create
+   `dist/EverXP-<version>.zip` with `git archive`, containing only `EverXP/`.
+4. Publish only when requested. Record publication separately from preparation.
+
+## 2026-11-06: CurseForge upload kit
+
+- Added `release/` following the Pally Seal Cooldowns process:
+  `UPLOAD-GUIDE.md` (project/file fields, submission steps, assistant prompt),
+  `curseforge-description.md`, and `changelog-0.3.0.md`. The logo stays at
+  `assets/everxp-logo.png`. Added the development cycle and release gate above.
+- Documentation only, committed after tag `v0.3.0`; the tag and
+  `dist/EverXP-0.3.0.zip` are unchanged because the archive contains only
+  `EverXP/`. No upload or publication.
+
 ## 2026-11-06: 0.3.0 release preparation
 
 - User requested packaging after the kills estimate test deployment; treated as
