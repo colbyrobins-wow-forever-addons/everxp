@@ -1,5 +1,31 @@
 # Development and release workflow
 
+## 2026-11-06: Kills estimate test deployment
+
+- Deployed the working tree (base commit `f0c01df` plus the uncommitted kills
+  estimate changes in `EverXP.lua`, `Presentation.lua`, `XPText.lua`, README,
+  and CHANGELOG) to
+  `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`.
+  All eight deployed files matched source SHA-256 hashes.
+- All eight previous files backed up and hash-verified at
+  `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-f0c01df-uncommitted-fe90cd141f6340d89c6741a745230180`.
+- Saved settings unchanged. Reload, kill a mob, and check the `~N kills` bar
+  text and tooltip line, including rested kills and quest XP not changing it.
+  In-game acceptance pending. Version remains 0.2.0; no release or publication.
+
+## 2026-11-06: Kills to next level estimate
+
+- Parse the localized `COMBATLOG_XPGAIN_FIRSTPERSON` kill message from
+  `CHAT_MSG_COMBAT_XP_GAIN`; quest/exploration XP never counts as a kill.
+  Rested and group suffixes are accepted; the reported total (including rested
+  bonus) is used. The last kill's XP is kept for the session only.
+- Bar text appends `~N kills` (rounded up) and the tooltip adds a "Kills to
+  level (est.)" line once a kill has been seen. Nothing shows before the first kill.
+- All three Lua 5.1 test files passed through local Lupa, including English and
+  positional localized templates, non-kill messages, rounding, singular text,
+  and live bar/tooltip updates. Whitespace checks passed. In-game verification
+  pending. No deployment or version change; version remains 0.2.0.
+
 ## 2026-11-05: 0.2.0 release preparation
 
 - User requested packaging after test deployment of `1153d78`; treated as

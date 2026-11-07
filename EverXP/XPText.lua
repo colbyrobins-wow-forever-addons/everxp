@@ -16,15 +16,39 @@ end
 
 addon.GroupDigits = GroupDigits
 
-function addon.XPDetails(current, maximum, level, rested)
+-- Kill XP arrives as a localized combat XP chat message. Only the named kill
+-- format ("%s dies, you gain %d experience.") is matched, so quest and
+-- exploration XP never count as a kill. Rested/group suffixes are allowed.
+function addon.ParseKillXP(message)
+    if (issecretvalue and issecretvalue(message)) or type(message) ~= "string" then
+        return nil
+    end
+    local template = type(COMBATLOG_XPGAIN_FIRSTPERSON) == "string"
+        and COMBATLOG_XPGAIN_FIRSTPERSON or "%s dies, you gain %d experience."
+    local pattern = template:gsub("%%%d*%$?s", "\001"):gsub("%%%d*%$?d", "\002")
+        :gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
+        :gsub("\001", ".+"):gsub("\002", "(%%d+)")
+    local xp = tonumber(message:match("^" .. pattern))
+    return xp and xp > 0 and xp or nil
+end
+
+function addon.XPDetails(current, maximum, level, rested, killXP)
     if not IsNumber(current) or not IsNumber(maximum) or current < 0
         or maximum < 1 then return nil end
     maximum = math.floor(maximum)
     current = math.min(math.floor(current), maximum)
-    return {current = current, maximum = maximum, remaining = maximum - current,
+    local remaining = maximum - current
+    local hasKill = IsNumber(killXP) and killXP >= 1
+    return {current = current, maximum = maximum, remaining = remaining,
         percent = current / maximum * 100,
         nextLevel = IsNumber(level) and level > 0 and math.floor(level) + 1 or nil,
-        rested = IsNumber(rested) and math.max(0, math.floor(rested)) or nil}
+        rested = IsNumber(rested) and math.max(0, math.floor(rested)) or nil,
+        killXP = hasKill and math.floor(killXP) or nil,
+        kills = hasKill and remaining > 0 and math.ceil(remaining / math.floor(killXP)) or nil}
+end
+
+function addon.KillsText(kills)
+    return GroupDigits(kills) .. (kills == 1 and " kill" or " kills")
 end
 
 function addon.StyledXP(data)
@@ -33,8 +57,9 @@ function addon.StyledXP(data)
     local progress = string.format("|cffffd36a%.1f%%|r", data.percent)
     local remaining = "|cffe6e6e6" .. GroupDigits(data.remaining) .. " " .. target .. "|r"
     local separator = " |cff888888•|r "
+    local kills = data.kills and separator .. "|cffff9966~" .. addon.KillsText(data.kills) .. "|r" or ""
     return "|cffe6e6e6" .. GroupDigits(data.current) .. " / "
-        .. GroupDigits(data.maximum) .. " XP|r" .. separator .. progress .. separator .. remaining
+        .. GroupDigits(data.maximum) .. " XP|r" .. separator .. progress .. separator .. remaining .. kills
 end
 
 function addon.FormatXP(current, maximum)

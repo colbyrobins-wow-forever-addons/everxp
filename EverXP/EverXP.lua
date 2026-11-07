@@ -126,11 +126,17 @@ SlashCmdList.EVERXP = function(input)
     end
 end
 
-events:SetScript("OnEvent", function(_, event, unit)
+events:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" or event == "PLAYER_ENTERING_WORLD" then
         addon.RegisterSettings(Settings, ApplySettings)
     end
-    if event == "PLAYER_XP_UPDATE" and unit and unit ~= "player" then return end
+    if event == "PLAYER_XP_UPDATE" and arg1 and arg1 ~= "player" then return end
+    if event == "CHAT_MSG_COMBAT_XP_GAIN" then
+        -- Session-only estimate from the most recent kill's XP.
+        local xp = addon.ParseKillXP(arg1)
+        if not xp then return end
+        addon.lastKillXP = xp
+    end
     if Attach() then
         if event == "ADDON_LOADED" or event == "PLAYER_REGEN_ENABLED"
             or event == "PLAYER_ENTERING_WORLD" then StyleAll() end
@@ -145,7 +151,8 @@ end)
 
 for _, event in ipairs({"ADDON_LOADED", "PLAYER_ENTERING_WORLD",
     "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_REGEN_ENABLED", "CVAR_UPDATE",
-    "UPDATE_FACTION", "UPDATE_EXHAUSTION", "PLAYER_UPDATE_RESTING"}) do
+    "UPDATE_FACTION", "UPDATE_EXHAUSTION", "PLAYER_UPDATE_RESTING",
+    "CHAT_MSG_COMBAT_XP_GAIN"}) do
     events:RegisterEvent(event)
 end
 if Attach() then Update() end

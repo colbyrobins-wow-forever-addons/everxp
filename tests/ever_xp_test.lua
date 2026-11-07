@@ -22,9 +22,28 @@ assert(addon.FormatXP(0, secret) == nil)
 assert(addon.XPDetails(secret, 400, 21, 0) == nil)
 assert(addon.XPDetails(0, 400, secret, secret).nextLevel == nil)
 assert(addon.XPDetails(0, 400, 21, -5).rested == 0)
+assert(addon.ParseKillXP("Boar dies, you gain 120 experience.") == 120)
+assert(addon.ParseKillXP("Young Wolf dies, you gain 240 experience. (+120 exp Rested bonus)") == 240,
+    "Rested kill suffix is accepted")
+assert(addon.ParseKillXP("Kobold dies, you gain 90 experience. (+9 group bonus)") == 90)
+assert(addon.ParseKillXP("You gain 450 experience.") == nil, "Quest XP is not a kill")
+assert(addon.ParseKillXP("Discovered Goldshire: 30 experience gained") == nil)
+assert(addon.ParseKillXP(nil) == nil and addon.ParseKillXP(secret) == nil)
+COMBATLOG_XPGAIN_FIRSTPERSON = "%1$s stirbt, Ihr bekommt %2$d Erfahrung."
+assert(addon.ParseKillXP("Eber stirbt, Ihr bekommt 75 Erfahrung.") == 75,
+    "Localized positional templates are supported")
+COMBATLOG_XPGAIN_FIRSTPERSON = nil
+local kills = addon.XPDetails(100, 400, 21, 0, 120)
+assert(kills.kills == 3 and kills.killXP == 120, "Kills round up to cover remaining XP")
+assert(addon.XPDetails(400, 400, 21, 0, 120).kills == nil, "No kills when nothing remains")
+assert(addon.XPDetails(100, 400, 21, 0, 0).kills == nil and addon.XPDetails(100, 400, 21, 0, secret).kills == nil)
+assert(addon.StyledXP(addon.XPDetails(300, 400, 21, 0, 120)):find("~1 kill|r", 1, true))
+assert(addon.StyledXP(addon.XPDetails(100, 400, 21, 0, 120)):find("~3 kills|r", 1, true))
+assert(not addon.StyledXP(addon.XPDetails(100, 400, 21, 0)):find("kill", 1, true))
 
 local function RunScenario(late, combat, globalLabel, modern)
     local current, maximum = 12500, 20000
+    addon.lastKillXP = nil
     EverXPDB = {mode = "compact"}
     local level, rested = 21, 4000
     UnitLevel = function() return level end
@@ -250,6 +269,19 @@ local function RunScenario(late, combat, globalLabel, modern)
     assert(opened == 2, "Bare command and settings command open the window")
     SlashCmdList.EVERXP("status")
     assert(messages == previousMessages + 2, "Status reports attachment and loaded XPForever conflict")
+    handler(nil, "CHAT_MSG_COMBAT_XP_GAIN", "You gain 450 experience.")
+    assert(addon.lastKillXP == nil and not text.value:find("kill", 1, true),
+        "Non-kill XP messages do not start an estimate")
+    current, maximum = 24000, 25000
+    handler(nil, "CHAT_MSG_COMBAT_XP_GAIN", "Boar dies, you gain 300 experience.")
+    assert(addon.lastKillXP == 300 and text.value:find("~4 kills|r", 1, true),
+        "Kill XP updates the bar text immediately")
+    bar.scripts.OnEnter(bar)
+    assert(#GameTooltip.lines == 6 and GameTooltip.lines[4][1] == "Kills to level (est.)"
+        and GameTooltip.lines[4][2] == "~4 kills at 300 XP", "Tooltip shows the kill estimate")
+    bar.scripts.OnLeave()
+    handler(nil, "CHAT_MSG_COMBAT_XP_GAIN", "Wolf dies, you gain 600 experience.")
+    assert(text.value:find("~2 kills|r", 1, true), "Latest kill replaces the estimate")
 end
 
 RunScenario(false, false, false)

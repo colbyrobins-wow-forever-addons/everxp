@@ -4,7 +4,7 @@ local hovered
 
 function addon.ReadXP()
     return addon.XPDetails(UnitXP("player"), UnitXPMax("player"),
-        UnitLevel("player"), GetXPExhaustion())
+        UnitLevel("player"), GetXPExhaustion(), addon.lastKillXP)
 end
 
 function addon.ShowXPTooltip(binding)
@@ -24,6 +24,10 @@ function addon.ShowXPTooltip(binding)
         0.9, 0.9, 0.9, 1, 0.83, 0.42)
     GameTooltip:AddDoubleLine(data.nextLevel and "XP to level " .. data.nextLevel or "XP to next level",
         addon.GroupDigits(data.remaining), 0.9, 0.9, 0.9, 1, 1, 1)
+    if data.kills then
+        GameTooltip:AddDoubleLine("Kills to level (est.)", "~" .. addon.KillsText(data.kills)
+            .. " at " .. addon.GroupDigits(data.killXP) .. " XP", 0.9, 0.9, 0.9, 1, 0.6, 0.4)
+    end
     GameTooltip:AddDoubleLine("Rested bonus XP", data.rested and addon.GroupDigits(data.rested) or "None",
         0.9, 0.9, 0.9, 0.4, 0.75, 1)
     GameTooltip:AddLine("Rested XP grants bonus experience from eligible kills.", 0.4, 0.75, 1, true)

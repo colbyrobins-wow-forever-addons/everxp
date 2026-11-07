@@ -14,6 +14,7 @@ with your own color and height. Works on any class with no addon dependencies.
 - Adjust replacement height from 8 to 32 pixels in one-pixel steps.
 - Preview rested XP as a lighter area in your selected color.
 - Hover for current XP, level progress, remaining XP, and rested bonus details.
+- After a kill, see an estimate of kills to the next level based on that kill's XP.
 - Save preferences automatically between sessions.
 
 ## Settings and commands
