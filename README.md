@@ -7,6 +7,8 @@ visible border, and adjustable height (8-32 px).
 See [addon documentation](EverXP/README.md) for features, commands, and
 installation. Install the `EverXP` directory into `Interface/AddOns`.
 
-See [development history](DEVELOPMENT.md) for validation and release requirements.
+See [development workflow](DEVELOPMENT.md) for checks and release requirements,
+and [development history](docs/development-history.md) for past records.
+Version tag pushes publish through GitHub Actions once publishing is configured.
 CurseForge upload metadata, description, and per-release changelogs are in `release/`.
 Listing artwork is stored separately in `assets/`.

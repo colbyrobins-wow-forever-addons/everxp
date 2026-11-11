@@ -3,6 +3,20 @@
 Current prepared release: **0.3.0**. Follow `../DEVELOPMENT.md` for development,
 in-game acceptance, and release preparation. Public upload is a separate step.
 
+## Automated upload
+
+Pushing a `v<version>` tag runs `.github/workflows/ci-release.yml`. After checks
+and version/changelog validation, it creates the GitHub Release and packages
+`EverXP-v<version>-forever.zip` for Forever / 1.60.1 using
+`changelog-<version>.md`. CurseForge upload requires the `CF_API_TOKEN` repository
+secret and EverXP's verified `## X-Curse-Project-ID` TOC field; without both it
+warns and skips that upload. Neither is configured by this workflow update.
+A GitHub remote also remains to be configured. See `../DEVELOPMENT.md`.
+
+Tag pushes are publication, so never push a tag during release preparation.
+The existing local ZIP name below remains available for manual upload. Project
+fields, description, and logo still need manual updates.
+
 ## Project fields
 
 | Field | Value |

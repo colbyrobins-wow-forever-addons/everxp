@@ -1,6 +1,8 @@
 # Repository workflow
 
 - Develop features and fixes without assigning a new version.
+- Leave feature/fix edits uncommitted through in-game testing; commit after user
+  acceptance. Workflow maintenance may be committed after local checks.
 - Follow `DEVELOPMENT.md` for local checks, in-game testing, and release gates.
 - Keep the TOC version at the last established version during development and
   in-game testing. Identify test builds by Git commit and record uncommitted
@@ -16,3 +18,7 @@
   the user accepts in-game results and requests release preparation or publishing
   as applicable. Do not automatically publish when preparing a release.
 - Keep changes surgical, preserve existing patterns, and do not log secrets.
+- Pushing a `v*` tag publishes through `.github/workflows/ci-release.yml`.
+  Push only the requested tag after explicit publication authorization.
+- Keep current work in `DEVELOPMENT.md` and completed release records in
+  `docs/development-history.md`.
