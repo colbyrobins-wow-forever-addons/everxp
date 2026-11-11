@@ -51,8 +51,10 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Publishing setup still required
 
-- No Git remote is configured in this checkout. Configure the intended GitHub
-  repository only when requested; ensure its default branch matches the workflow.
+- `origin` is configured as
+  `https://github.com/colbyrobins-wow-forever-addons/everxp.git`.
+  The remote returned no HEAD when connected; no push has been performed.
+  The workflow targets `master`; confirm the default branch after the first push.
 - Add the verified EverXP CurseForge project ID as `## X-Curse-Project-ID` in
   `EverXP/EverXP.toc`, and configure the repository secret `CF_API_TOKEN`.
   No ID or token has been guessed or copied from the other addon.

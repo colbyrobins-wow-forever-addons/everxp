@@ -11,7 +11,8 @@ and version/changelog validation, it creates the GitHub Release and packages
 `changelog-<version>.md`. CurseForge upload requires the `CF_API_TOKEN` repository
 secret and EverXP's verified `## X-Curse-Project-ID` TOC field; without both it
 warns and skips that upload. Neither is configured by this workflow update.
-A GitHub remote also remains to be configured. See `../DEVELOPMENT.md`.
+The GitHub remote is configured; the first push remains pending. See
+`../DEVELOPMENT.md`.
 
 Tag pushes are publication, so never push a tag during release preparation.
 The existing local ZIP name below remains available for manual upload. Project
@@ -33,7 +34,7 @@ fields, description, and logo still need manual updates.
 | Comments | Enabled for feedback |
 | Experimental | Off for normal distribution |
 | License | Choose your preference: All Rights Reserved to retain control, or MIT to allow reuse with attribution. No license has been selected on your behalf. |
-| Source / issue URL | Leave blank until you have a public repository or tracker |
+| Source / issue URL | Source: https://github.com/colbyrobins-wow-forever-addons/everxp ; Issues: https://github.com/colbyrobins-wow-forever-addons/everxp/issues |
 | Dependencies | None |
 
 Check that the proposed name is available and that the suggested categories
@@ -69,7 +70,7 @@ Capture actual in-game screenshots of the bar text with the `~N kills` estimate,
 ## Copy-ready upload assistant prompt
 
 ```text
-Help me open the existing CurseForge World of Warcraft addon project named EverXP and prepare its 0.3.0 update on the existing project. Use the metadata and exact copy in release/UPLOAD-GUIDE.md, release/curseforge-description.md, and release/changelog-0.3.0.md. Upload assets/everxp-logo.png as the project logo if the project has none, and dist/EverXP-0.3.0.zip as the addon file. Select Forever / 1.60.1 only, with Release as the file type. There are no required addon dependencies. Preserve the existing project license. Include the kills estimate notes. Leave source and issue links blank unless I supply them. Do not claim compatibility with Retail or Classic Era. Prepare all fields for review and stop before final public submission.
+Help me open the existing CurseForge World of Warcraft addon project named EverXP and prepare its 0.3.0 update on the existing project. Use the metadata and exact copy in release/UPLOAD-GUIDE.md, release/curseforge-description.md, and release/changelog-0.3.0.md. Upload assets/everxp-logo.png as the project logo if the project has none, and dist/EverXP-0.3.0.zip as the addon file. Select Forever / 1.60.1 only, with Release as the file type. There are no required addon dependencies. Preserve the existing project license. Include the kills estimate notes. Set the source link to https://github.com/colbyrobins-wow-forever-addons/everxp and the issues link to https://github.com/colbyrobins-wow-forever-addons/everxp/issues. Do not claim compatibility with Retail or Classic Era. Prepare all fields for review and stop before final public submission.
 ```
 
 ## Logo prompt
