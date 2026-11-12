@@ -15,6 +15,7 @@ with your own color and height. Works on any class with no addon dependencies.
 - Preview rested XP as a lighter area in your selected color.
 - Hover for current XP, level progress, remaining XP, and rested bonus details.
 - After a kill, see an estimate of kills to the next level based on that kill's XP.
+- Customize the XP text font, size, outline, and color on either bar.
 - Save preferences automatically between sessions.
 
 ## Settings and commands
@@ -24,6 +25,18 @@ Blizzard's default bar is selected initially. Select **Use a solid replacement
 bar** to enable the replacement, then use **Choose replacement color** and
 **Replacement bar height** to customize it. The height grows upward from the
 bar's bottom edge. **Use a taller default XP bar** controls Blizzard's bar.
+
+Under **XP text appearance**, pick a **Font** and **Outline** from their
+dropdown menus, and drag **Text size**. The font list includes six bundled
+fonts, any extra fonts your game client has, and fonts registered through
+LibSharedMedia (for example by SharedMedia or ElvUI) when those are installed. Check **Custom
+text color**, then use **Choose text color** to show the text in one color
+instead of the built-in highlight colors. These apply to both bar modes.
+Each appearance section has a **Reset to default** button. Resetting the bar
+restores its color and heights but keeps your default/replacement choice.
+
+Bundled fonts in `EverXP/Fonts` are licensed under the SIL Open Font License
+1.1; each font's license is included beside it.
 
 Both modes support always-visible or mouseover-only text and the detailed
 hover tooltip. Switching back to the default mode restores Blizzard's visuals.
@@ -63,13 +76,13 @@ to `EverXPDB` in the copy. Keep the backup. Without migration, defaults apply.
 
 ## Development and verification
 
-Release 0.3.0 contains the runtime deployed for testing on 2026-11-06 (base
-`f0c01df` plus the kills estimate, committed unchanged as `4bc0ebf`).
-Release preparation was requested after that deployment on 2026-11-06.
-Detailed in-game results and the client build were not recorded; no independent
-in-game verification is claimed.
+Release 0.4.0 contains the runtime deployed for testing on 2026-11-11 (base
+`dc925ea` plus the text appearance, font, and reset changes). The user reported
+the in-game test as accepted on 2026-11-11; detailed scenarios and the client
+build were not recorded.
 
-Run all three `tests/*_test.lua` files from the repository root with Lua 5.1.
+Run all four `tests/*_test.lua` files from the repository root with Lua 5.1.
 Coverage includes XP formatting and updates, invalid inputs, settings, tooltips,
 mode switching, native visual restoration, color preview/cancel, height bounds,
-and combat deferral. See `DEVELOPMENT.md` in the source repository for history.
+combat deferral, text fonts, outlines, sizes, colors, font availability,
+SharedMedia fonts, dropdown menus, and resets. See `DEVELOPMENT.md` in the source repository for history.

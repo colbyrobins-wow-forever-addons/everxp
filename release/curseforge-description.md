@@ -1,6 +1,6 @@
 # EverXP
 
-See exactly where you stand on your way to the next level: current XP, percent complete, XP remaining, and roughly how many kills it will take. Keep Blizzard's default XP bar or switch to a clean solid bar in your own color and height. Built for **WoW Forever beta**, works on any class, and needs no other addons.
+See exactly where you stand on your way to the next level: current XP, percent complete, XP remaining, and roughly how many kills it will take. Keep Blizzard's default XP bar or switch to a clean solid bar in your own color and height, and style the XP text with your choice of font, size, outline, and color. Built for **WoW Forever beta**, works on any class, and needs no other addons.
 
 ## Features
 
@@ -11,6 +11,8 @@ See exactly where you stand on your way to the next level: current XP, percent c
 - **Adjustable height:** 8 to 32 pixels, with a thin border so the full bar stays visible even at low XP.
 - **Rested XP preview:** rested XP shows as a lighter area in your chosen color.
 - **Detailed tooltip:** hover for current XP, level progress, XP remaining, kills to level, and rested bonus.
+- **Text styling:** choose the XP text font, size (8 to 24 pt), outline, and an optional custom color. Includes six bundled fonts (Bebas Neue, Fjalla One, Russo One, Bangers, MedievalSharp, Press Start 2P), the game's own fonts, and fonts from SharedMedia-style addons when installed.
+- **Reset to default:** one click restores the bar or text appearance defaults.
 - **Text on mouseover:** keep the XP text always visible, or show it only when you hover.
 - **Combat-safe:** bar mode and height changes made in combat apply when combat ends.
 - **Saved preferences:** settings persist between sessions.
@@ -37,6 +39,10 @@ The estimate appears after your first kill each session. Kill XP includes any re
 - Both modes follow Blizzard's XP bar position and visibility, so reputation tracking keeps working. At maximum level, or when Blizzard hides the XP bar, EverXP stays hidden too.
 - **Disable XPForever** when using EverXP, because it can hide Blizzard's XP bar.
 - Addons that replace the action bars are not supported.
+
+## Credits
+
+Bundled fonts are licensed under the SIL Open Font License 1.1. Their license files are included in the download.
 
 ## Upgrading from Forever XP
 

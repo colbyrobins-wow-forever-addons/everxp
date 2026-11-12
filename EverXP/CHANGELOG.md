@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 - 2026-11-11
+
+- Customize the XP text in settings: font, size (8 to 24 pt), outline
+  (none, thin, or thick), and an optional single custom text color.
+  Applies to both Blizzard's default bar and the replacement bar.
+- Choose from more fonts: six bundled fonts (Bebas Neue, Fjalla One, Russo One,
+  Bangers, MedievalSharp, Press Start 2P), extra game-client fonts when your
+  client has them, and fonts from SharedMedia-style addons when installed.
+- **Reset to default** buttons for bar appearance and XP text appearance.
+
 ## 0.3.0 - 2026-11-06
 
 - Show estimated kills to the next level, based on the most recent kill's XP,
