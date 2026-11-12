@@ -10,5 +10,7 @@ read_globals = {
     "C_AddOns", "UnitLevel", "GetXPExhaustion", "GameTooltip_SetDefaultAnchor",
     "Settings", "InterfaceOptionsFrame_OpenToCategory",
     "UIParent", "InterfaceOptions_AddCategory", "issecretvalue",
-    "COMBATLOG_XPGAIN_FIRSTPERSON",
+    "COMBATLOG_XPGAIN_FIRSTPERSON", "LibStub", "MenuUtil", "UIDropDownMenu_Initialize",
+    "UIDropDownMenu_AddButton", "UIDropDownMenu_CreateInfo", "UIDropDownMenu_SetWidth",
+    "UIDropDownMenu_SetText",
 }

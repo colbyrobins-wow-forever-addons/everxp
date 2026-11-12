@@ -36,15 +36,16 @@ function addon.ShowXPTooltip(binding)
 end
 
 function addon.StyleXP(binding, settings)
-    if InCombatLockdown and InCombatLockdown() then return end
+    -- Font changes are safe in combat; bar heights below are deferred.
     local label = binding.label
     if label.GetFont then
-        local font, size = label:GetFont()
-        if font then label:SetFont(font, math.max(size or 12, 12), "OUTLINE") end
+        binding.textBase = binding.textBase or addon.CaptureTextBase(label)
+        addon.ApplyTextStyle(label, settings, binding.textBase)
         label:SetShadowColor(0, 0, 0, 0.8)
         label:SetShadowOffset(1, -1)
         label:SetJustifyH("CENTER")
     end
+    if InCombatLockdown and InCombatLockdown() then return end
     binding.heights = binding.heights or {}
     for _, region in pairs({bar = binding.bar, fill = binding.bar.StatusBar,
         rested = binding.bar.ExhaustionLevelFillBar}) do

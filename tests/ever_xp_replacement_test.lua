@@ -1,5 +1,6 @@
 local addon = {}
 assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
+assert(loadfile("EverXP/TextStyle.lua"))("EverXP", addon)
 assert(loadfile("EverXP/Replacement.lua"))("EverXP", addon)
 local combat = false
 InCombatLockdown = function() return combat end
@@ -16,12 +17,14 @@ function methods:GetRegions() return self.border end
 function methods:CreateTexture() return Widget() end
 function methods:CreateFontString() return Widget() end
 function methods:GetFont() return "font", 10 end
+function methods:SetFont(font, size, flags) self.font, self.fontSize, self.flags = font, size, flags end
+function methods:SetText(text) self.text = text end
 function methods:SetHeight(value) self.height = value end
 function methods:SetValue(value) self.value = value end
 function methods:SetMinMaxValues(low, high) self.maximum = high end
 function methods:SetStatusBarColor(...) self.color = {...} end
 for _, name in ipairs({"SetPoint", "SetAllPoints", "SetFrameLevel", "EnableMouse",
-    "SetColorTexture", "SetStatusBarTexture", "SetText", "SetFont", "SetShadowColor",
+    "SetColorTexture", "SetStatusBarTexture", "SetShadowColor",
     "SetShadowOffset", "SetWidth"}) do methods[name] = function() end end
 CreateFrame = function() return Widget() end
 hooksecurefunc = function(object, method, callback)
@@ -36,7 +39,12 @@ local binding = {bar = Widget(), container = Widget()}
 binding.container.border = Widget()
 local db = {replacement = false, barColor = {2, -1, "bad"}}
 addon.NormalizeColor(db)
+addon.NormalizeTextStyle(db)
 assert(db.barColor[1] == 1 and db.barColor[2] == 0 and db.barColor[3] == 0.85)
+local resetDb = {barColor = {1, 1, 1}, replacementHeight = 30, tall = true, replacement = true}
+addon.ResetBarStyle(resetDb)
+assert(resetDb.barColor[1] == 0.58 and resetDb.replacementHeight == nil and not resetDb.tall)
+assert(resetDb.replacement and addon.ReplacementHeight(resetDb) == 13, "Bar reset keeps the chosen mode")
 addon.UpdateReplacement(binding, db)
 assert(not binding.replacementFrame, "Default mode creates no replacement")
 db.replacement = true
@@ -53,6 +61,13 @@ assert(addon.ReplacementHeight({replacementHeight = "bad", tall = true}) == 18)
 assert(addon.ReplacementHeight({replacementHeight = 20.7}) == 21)
 assert(frame.shown and binding.bar.alpha == 0 and binding.container.border.alpha == 0)
 assert(frame.fill.value == 100 and frame.rested.value == 300 and frame.fill.maximum == 400)
+assert(frame.text.font == "font" and frame.text.fontSize == 12 and frame.text.flags == "OUTLINE")
+assert(frame.text.text:find("|c", 1, true), "Default text keeps its colors")
+db.textFont, db.textSize, db.textOutline, db.customTextColor = "friz", 20, "NONE", true
+addon.UpdateReplacement(binding, db)
+assert(frame.text.font == "Fonts\\FRIZQT__.TTF" and frame.text.fontSize == 20 and frame.text.flags == "")
+assert(not frame.text.text:find("|c", 1, true), "Custom color uses plain text")
+db.textFont, db.textSize, db.textOutline, db.customTextColor = "default", 12, "OUTLINE", false
 binding.bar:SetAlpha(0.6)
 assert(binding.bar.alpha == 0, "Native refresh cannot restore the original visual")
 db.mouseoverOnly = true

@@ -10,6 +10,7 @@ local function Settings()
     EverXPDB.mouseoverOnly = EverXPDB.mouseoverOnly == true
     EverXPDB.replacement = EverXPDB.replacement == true
     addon.NormalizeColor(EverXPDB)
+    addon.NormalizeTextStyle(EverXPDB)
     return EverXPDB
 end
 
@@ -21,7 +22,7 @@ local function UpdateBinding(binding)
     if binding.updating then return end
     addon.UpdateReplacement(binding, Settings())
     local bar, label = binding.bar, binding.label
-    local text = addon.StyledXP(addon.ReadXP())
+    local text = addon.StyledXP(addon.ReadXP(), Settings().customTextColor)
     binding.updating = true
     -- Hidden/zero-XP bars must not leave floating text.
     label:SetText(text or "")

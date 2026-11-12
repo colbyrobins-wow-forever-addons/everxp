@@ -51,15 +51,19 @@ function addon.KillsText(kills)
     return GroupDigits(kills) .. (kills == 1 and " kill" or " kills")
 end
 
-function addon.StyledXP(data)
+-- plain omits color codes so a single custom text color can apply.
+function addon.StyledXP(data, plain)
     if not data then return nil end
+    local function Color(hex, text)
+        return plain and text or "|cff" .. hex .. text .. "|r"
+    end
     local target = data.nextLevel and "to level " .. data.nextLevel or "to next level"
-    local progress = string.format("|cffffd36a%.1f%%|r", data.percent)
-    local remaining = "|cffe6e6e6" .. GroupDigits(data.remaining) .. " " .. target .. "|r"
-    local separator = " |cff888888•|r "
-    local kills = data.kills and separator .. "|cffff9966~" .. addon.KillsText(data.kills) .. "|r" or ""
-    return "|cffe6e6e6" .. GroupDigits(data.current) .. " / "
-        .. GroupDigits(data.maximum) .. " XP|r" .. separator .. progress .. separator .. remaining .. kills
+    local progress = Color("ffd36a", string.format("%.1f%%", data.percent))
+    local remaining = Color("e6e6e6", GroupDigits(data.remaining) .. " " .. target)
+    local separator = " " .. Color("888888", "•") .. " "
+    local kills = data.kills and separator .. Color("ff9966", "~" .. addon.KillsText(data.kills)) or ""
+    return Color("e6e6e6", GroupDigits(data.current) .. " / "
+        .. GroupDigits(data.maximum) .. " XP") .. separator .. progress .. separator .. remaining .. kills
 end
 
 function addon.FormatXP(current, maximum)

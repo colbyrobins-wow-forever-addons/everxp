@@ -1,5 +1,6 @@
 local addon = {}
 assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
+assert(loadfile("EverXP/TextStyle.lua"))("EverXP", addon)
 assert(loadfile("EverXP/Replacement.lua"))("EverXP", addon)
 local combat = false
 InCombatLockdown = function() return combat end
@@ -24,7 +25,7 @@ function methods:IsShown() return self.shown end
 function methods:Hide() self.shown = false end
 for _, name in ipairs({"SetSize", "SetPoint", "SetFrameStrata", "SetClampedToScreen",
     "SetMovable", "EnableMouse", "RegisterForDrag", "StartMoving", "StopMovingOrSizing",
-    "SetWidth", "SetJustifyH", "RegisterEvent", "SetMinMaxValues", "SetValueStep", "SetObeyStepOnDrag"}) do methods[name] = function() end end
+    "SetWidth", "SetJustifyH", "RegisterEvent", "SetMinMaxValues", "SetValueStep", "SetObeyStepOnDrag", "RegisterForClicks"}) do methods[name] = function() end end
 local function Widget()
     return setmetatable({scripts = {}}, {__index = methods})
 end
@@ -67,7 +68,7 @@ assert(window.mouseover.checked and not window.tall.checked, "Reopen reflects cu
 io.write("EverXP settings tests passed.\n")
 
 local function CheckMenu(modern)
-    local menuAddon = {ReplacementHeight = addon.ReplacementHeight}
+    local menuAddon = setmetatable({}, {__index = addon})
     local registered, opened, count
     count = 0
     Settings, InterfaceOptions_AddCategory, InterfaceOptionsFrame_OpenToCategory = nil, nil, nil
@@ -107,7 +108,7 @@ end
 CheckMenu(true)
 CheckMenu(false)
 Settings, InterfaceOptions_AddCategory, InterfaceOptionsFrame_OpenToCategory = nil, nil, nil
-local delayedAddon = {ReplacementHeight = addon.ReplacementHeight}
+local delayedAddon = setmetatable({}, {__index = addon})
 assert(loadfile("EverXP/Settings.lua"))("EverXP", delayedAddon)
 assert(delayedAddon.RegisterSettings(GetSettings, Apply) == nil, "Unavailable options API is safe")
 InterfaceOptions_AddCategory = function() end
@@ -145,3 +146,89 @@ window.height:SetValue(100)
 assert(db.replacementHeight == 32)
 window.height:SetValue(1)
 assert(db.replacementHeight == 8)
+
+-- Text appearance: font/outline cycle, size clamps, custom color previews.
+addon.NormalizeTextStyle(db)
+window:Refresh()
+assert(window.font.text == "Font: Game default" and window.outline.text == "Outline: Thin")
+assert(window.sizeLabel.text == "Text size: 12 pt" and not window.textColor.enabled)
+previous = applied
+window.font.scripts.OnClick(window.font, "LeftButton")
+assert(db.textFont == "friz" and window.font.text == "Font: Friz Quadrata" and applied == previous + 1)
+window.font.scripts.OnClick(window.font, "RightButton")
+window.font.scripts.OnClick(window.font, "RightButton")
+assert(db.textFont == addon.TEXT_FONTS[#addon.TEXT_FONTS].key, "Right-click cycles backward")
+window.outline.scripts.OnClick(window.outline, "LeftButton")
+assert(db.textOutline == "THICKOUTLINE" and window.outline.text == "Outline: Thick")
+window.size:SetValue(18)
+assert(db.textSize == 18 and window.sizeLabel.text == "Text size: 18 pt")
+window.size:SetValue(100)
+assert(db.textSize == 24)
+window.customColor.checked = true
+window.customColor.scripts.OnClick(window.customColor)
+assert(db.customTextColor and window.textColor.enabled)
+ColorPickerFrame.SetupColorPickerAndShow = function(self, info) self.info = info end
+window.textColor.scripts.OnClick()
+ColorPickerFrame.info.swatchFunc()
+assert(db.textColor[1] == 0.8 and window.textSwatch.color[1] == 0.8)
+ColorPickerFrame.info.cancelFunc()
+assert(db.textColor[1] == 1 and db.barColor[1] == 0.3, "Cancel restores only the text color")
+previous = applied
+window.resetText.scripts.OnClick()
+assert(db.textFont == "default" and db.textOutline == "OUTLINE" and db.textSize == 12)
+assert(not db.customTextColor and not window.customColor.checked and applied == previous + 1)
+assert(window.font.text == "Font: Game default" and window.sizeLabel.text == "Text size: 12 pt")
+db.replacementHeight, db.tall = 28, true
+window.resetBar.scripts.OnClick()
+assert(db.barColor[1] == 0.58 and db.replacementHeight == nil and not db.tall)
+assert(window.heightLabel.text:find("13 px", 1, true) and window.swatch.color[1] == 0.58)
+io.write("EverXP text settings tests passed.\n")
+
+-- Dropdown menus: modern menu API first, then classic UIDropDownMenu.
+local function DropdownPanel()
+    local dropdownAddon = setmetatable({}, {__index = addon})
+    Settings, InterfaceOptionsFrame_OpenToCategory = nil, nil
+    InterfaceOptions_AddCategory = function() end
+    assert(loadfile("EverXP/Settings.lua"))("EverXP", dropdownAddon)
+    local menu = dropdownAddon.RegisterSettings(GetSettings, Apply)
+    menu:Show()
+    return menu
+end
+db.textFont, db.textOutline = "default", "OUTLINE"
+local baseCreateFrame = CreateFrame
+MenuUtil = {}
+CreateFrame = function(kind, ...)
+    local frame = baseCreateFrame(kind, ...)
+    if kind == "DropdownButton" then
+        frame.generated = 0
+        function frame:SetupMenu(generator) self.generator = generator end
+        function frame:GenerateMenu() self.generated = self.generated + 1 end
+    end
+    return frame
+end
+local menu = DropdownPanel()
+local radios = {}
+menu.font.generator(menu.font, {CreateRadio = function(_, text, isSelected, select)
+    radios[#radios + 1] = {text = text, isSelected = isSelected, select = select}
+end})
+assert(#radios == #addon.TEXT_FONTS and radios[1].text == "Game default" and radios[1].isSelected())
+assert(menu.font.generated > 0, "Refresh syncs the dropdown selection")
+previous = applied
+radios[3].select()
+assert(db.textFont == "arial" and radios[3].isSelected() and not radios[1].isSelected())
+assert(applied == previous + 1)
+
+MenuUtil = nil
+CreateFrame = baseCreateFrame
+local initializers, buttons, labels = {}, {}, {}
+UIDropDownMenu_Initialize = function(frame, init) initializers[frame] = init end
+UIDropDownMenu_AddButton = function(info) buttons[#buttons + 1] = info end
+UIDropDownMenu_SetText = function(frame, text) labels[frame] = text end
+menu = DropdownPanel()
+assert(labels[menu.font] == "Arial Narrow" and labels[menu.outline] == "Thin")
+initializers[menu.outline](menu.outline, 1)
+assert(#buttons == #addon.TEXT_OUTLINES and buttons[2].checked and not buttons[1].checked)
+buttons[3].func()
+assert(db.textOutline == "THICKOUTLINE" and labels[menu.outline] == "Thick")
+UIDropDownMenu_Initialize, UIDropDownMenu_AddButton, UIDropDownMenu_SetText = nil, nil, nil
+io.write("EverXP text dropdown tests passed.\n")

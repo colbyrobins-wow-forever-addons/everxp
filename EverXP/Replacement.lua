@@ -16,6 +16,12 @@ function addon.NormalizeColor(db)
     db.barColor = color
 end
 
+-- Resets color and heights; keeps the chosen bar mode.
+function addon.ResetBarStyle(db)
+    db.barColor, db.replacementHeight, db.tall = nil, nil, false
+    addon.NormalizeColor(db)
+end
+
 -- Suppress visual regions, leaving Blizzard's layout and visibility logic running.
 local function Suppress(binding, region)
     if not region or not region.SetAlpha or binding.nativeAlphas[region] then return end
@@ -73,8 +79,7 @@ local function CreateReplacement(binding)
     end
     frame.text = frame.fill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.text:SetPoint("CENTER")
-    local font, size = frame.text:GetFont()
-    frame.text:SetFont(font, math.max(size or 12, 12), "OUTLINE")
+    frame.textBase = addon.CaptureTextBase(frame.text)
     frame.text:SetShadowColor(0, 0, 0, 0.8)
     frame.text:SetShadowOffset(1, -1)
     local hover = {bar = frame, label = frame.text}
@@ -117,7 +122,8 @@ function addon.UpdateReplacement(binding, settings)
     frame.rested:SetStatusBarColor(color[1], color[2], color[3], 0.35)
     frame.rested:SetMinMaxValues(0, data.maximum)
     frame.rested:SetValue(math.min(data.maximum, data.current + (data.rested or 0)))
-    frame.text:SetText(addon.StyledXP(data))
+    addon.ApplyTextStyle(frame.text, settings, frame.textBase)
+    frame.text:SetText(addon.StyledXP(data, settings.customTextColor))
     frame.text:SetShown(not settings.mouseoverOnly or binding.replacementHover.hovered)
     if binding.replacementHover.hovered then addon.ShowXPTooltip(binding.replacementHover) end
 end
