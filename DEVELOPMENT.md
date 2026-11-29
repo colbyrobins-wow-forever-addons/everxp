@@ -62,6 +62,16 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2026-11-29: 0.5.0 release preparation
+
+- The user accepted the in-game results and asked to release a new version.
+  Version 0.5.0 (minor: new features).
+- Runtime matches accepted build `f0ca126`; the release commit changes only
+  the TOC version and notes, the changelog, READMEs, and `release/` files.
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+- Tagged `v0.5.0` and built `dist/EverXP-0.5.0.zip` from the tag.
+- Not published: the tag is not pushed and nothing is uploaded.
+
 ### 2026-11-29: Settings layout scrolls
 
 - In game, the user reported settings going off screen after the reputation

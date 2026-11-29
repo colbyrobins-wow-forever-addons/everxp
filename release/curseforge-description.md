@@ -13,6 +13,7 @@ See exactly where you stand on your way to the next level: current XP, percent c
 - **Detailed tooltip:** hover for current XP, level progress, XP remaining, kills to level, and rested bonus.
 - **Text styling:** choose the XP text font, size (8 to 24 pt), outline, and an optional custom color. Includes six bundled fonts (Bebas Neue, Fjalla One, Russo One, Bangers, MedievalSharp, Press Start 2P), the game's own fonts, and fonts from SharedMedia-style addons when installed.
 - **Reset to default:** one click restores the bar or text appearance defaults.
+- **Matching reputation bar:** optionally apply the same text, height, and replacement bar to the reputation bar, colored by standing, matching the XP bar, or in a custom color. Off by default.
 - **Text on mouseover:** keep the XP text always visible, or show it only when you hover.
 - **Combat-safe:** bar mode and height changes made in combat apply when combat ends.
 - **Saved preferences:** settings persist between sessions.
@@ -36,7 +37,7 @@ The estimate appears after your first kill each session. Kill XP includes any re
 ## Compatibility
 
 - WoW Forever beta (interface 16001).
-- Both modes follow Blizzard's XP bar position and visibility, so reputation tracking keeps working. At maximum level, or when Blizzard hides the XP bar, EverXP stays hidden too.
+- Both modes follow Blizzard's bar positions and visibility, so reputation tracking keeps working. Blizzard decides which status bar slot the XP and reputation bars use. At maximum level, or when Blizzard hides the XP bar, EverXP stays hidden too.
 - **Disable XPForever** when using EverXP, because it can hide Blizzard's XP bar.
 - Addons that replace the action bars are not supported.
 

@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: EverXP
-## Notes: XP details and kills-to-level estimate on the default bar or a solid replacement, with custom bar color and height and custom text font, size, outline, and color.
+## Notes: XP details and kills-to-level estimate on the default bar or a solid replacement, with custom bar color and height, custom text font, size, outline, and color, and optional matching reputation bar styling.
 ## Author: Colby
-## Version: 0.4.0
+## Version: 0.5.0
 ## SavedVariables: EverXPDB
 
 XPText.lua

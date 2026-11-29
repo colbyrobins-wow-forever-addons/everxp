@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-11-29
 
 - Optionally apply the same customization to the reputation bar: check
   **Apply these settings to the reputation bar too** to use the XP text
@@ -9,6 +9,8 @@
 - Choose the reputation replacement color: **Standing color** (Blizzard's
   hostile-to-exalted colors, the default), **Same as XP bar**, or **Custom color**
   with **Choose rep color**. **Reset to default** for bar appearance resets it too.
+- Settings now scroll, in both the options panel and the `/everxp` window, so
+  every option stays reachable on smaller screens.
 
 ## 0.4.0 - 2026-11-11
 

@@ -16,6 +16,8 @@ with your own color and height. Works on any class with no addon dependencies.
 - Hover for current XP, level progress, remaining XP, and rested bonus details.
 - After a kill, see an estimate of kills to the next level based on that kill's XP.
 - Customize the XP text font, size, outline, and color on either bar.
+- Optionally give the reputation bar the same look, with its replacement in
+  standing colors, the XP bar color, or a custom color.
 - Save preferences automatically between sessions.
 
 ## Settings and commands
@@ -85,10 +87,10 @@ to `EverXPDB` in the copy. Keep the backup. Without migration, defaults apply.
 
 ## Development and verification
 
-Release 0.4.0 contains the runtime deployed for testing on 2026-11-11 (base
-`dc925ea` plus the text appearance, font, and reset changes). The user reported
-the in-game test as accepted on 2026-11-11; detailed scenarios and the client
-build were not recorded.
+Release 0.5.0 contains the runtime tested in game through the client junction
+on 2026-11-29 (commit `f0ca126`: reputation bar styling, reputation colors,
+and scrolling settings). The user reported the in-game tests as accepted on
+2026-11-29; detailed scenarios and the client build were not recorded.
 
 Run all five `tests/*_test.lua` files from the repository root with Lua 5.1.
 Coverage includes XP formatting and updates, invalid inputs, settings, tooltips,
