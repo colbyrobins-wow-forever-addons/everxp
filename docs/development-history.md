@@ -1,5 +1,41 @@
 # Development history
 
+## 2026-11-29: Release 0.5.1 publication
+
+- Pushed `master` (`d883747`) and annotated tag `v0.5.1` on request. Both
+  workflow runs passed: checks (luacheck 0 warnings, five suites, TOC files)
+  and the release job. The CurseForge skip warning did not fire.
+- CurseForge: the packager reported project 1750530 with the token set, and
+  "Uploading EverXP-v0.5.1-forever.zip (1.60.1 release) ... Success!". This
+  is the first automatic CurseForge upload. Listing moderation and public
+  visibility not yet checked.
+- GitHub Release v0.5.1 is published with `EverXP-v0.5.1-forever.zip`;
+  downloaded and verified: one `EverXP` folder, TOC 0.5.1 with the project
+  ID, all 22 tagged files matching, no extras. Local archive:
+  `dist/EverXP-0.5.1.zip`, built from the tag and verified.
+
+## 2026-11-29: 0.5.1 release preparation
+
+- The user asked for a release so the CurseForge upload runs (the published
+  `v0.5.0` tag predates the project ID). Version 0.5.1 (patch: release
+  metadata only).
+- Runtime Lua is identical to accepted build `f0ca126`. Changes since 0.5.0:
+  TOC version and `## X-Curse-Project-ID: 1750530`, the changelog, the addon
+  README, `release/changelog-0.5.1.md`, and `release/UPLOAD-GUIDE.md`.
+- `CF_API_TOKEN` is set (confirmed with `gh secret list`, 2026-11-29).
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+- Tagged `v0.5.1` and built `dist/EverXP-0.5.1.zip` from the tag.
+- Not published: the tag is not pushed and nothing is uploaded.
+
+## 2026-11-29: Carried forward after 0.5.0
+
+- CurseForge does not have 0.4.0 or 0.5.0: the release workflow skipped the
+  upload without `## X-Curse-Project-ID` in the TOC and the `CF_API_TOKEN`
+  secret. The published `v0.5.0` tag lacks the project ID, so upload
+  `dist/EverXP-0.5.0.zip` manually with `release/UPLOAD-GUIDE.md` if wanted.
+- Project ID 1750530 added to the TOC; it ships in 0.5.1. `CF_API_TOKEN` is
+  set. Automatic upload is unverified until the `v0.5.1` workflow run.
+
 ## 2026-11-29: Release 0.5.0 publication
 
 - Pushed `master` (`bfcc65c`, which also carried the unpushed 0.4.0

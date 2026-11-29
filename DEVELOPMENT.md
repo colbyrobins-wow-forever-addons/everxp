@@ -64,27 +64,12 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
-### 2026-11-29: 0.5.1 release preparation
+### 2026-11-29: Carried forward after 0.5.1
 
-- The user asked for a release so the CurseForge upload runs (the published
-  `v0.5.0` tag predates the project ID). Version 0.5.1 (patch: release
-  metadata only).
-- Runtime Lua is identical to accepted build `f0ca126`. Changes since 0.5.0:
-  TOC version and `## X-Curse-Project-ID: 1750530`, the changelog, the addon
-  README, `release/changelog-0.5.1.md`, and `release/UPLOAD-GUIDE.md`.
-- `CF_API_TOKEN` is set (confirmed with `gh secret list`, 2026-11-29).
-- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
-- Tagged `v0.5.1` and built `dist/EverXP-0.5.1.zip` from the tag.
-- Not published: the tag is not pushed and nothing is uploaded.
-
-### 2026-11-29: Carried forward after 0.5.0
-
-- CurseForge does not have 0.4.0 or 0.5.0: the release workflow skipped the
-  upload without `## X-Curse-Project-ID` in the TOC and the `CF_API_TOKEN`
-  secret. The published `v0.5.0` tag lacks the project ID, so upload
-  `dist/EverXP-0.5.0.zip` manually with `release/UPLOAD-GUIDE.md` if wanted.
-- Project ID 1750530 added to the TOC; it ships in 0.5.1. `CF_API_TOKEN` is
-  set. Automatic upload is unverified until the `v0.5.1` workflow run.
+- CurseForge has 0.5.1 (automatic upload). 0.4.0 and 0.5.0 were never uploaded
+  there; 0.5.1 has the same runtime as 0.5.0, so no manual upload is needed.
+- Check the CurseForge listing after moderation: description, logo, and
+  license remain manual fields (`release/UPLOAD-GUIDE.md`).
 
 ## Test record template
 
