@@ -6,6 +6,7 @@
 ## SavedVariables: EverXPDB
 
 XPText.lua
+Reputation.lua
 TextStyle.lua
 Presentation.lua
 Replacement.lua

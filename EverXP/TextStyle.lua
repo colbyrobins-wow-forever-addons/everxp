@@ -147,10 +147,21 @@ end
 -- Remember a font string's original font and color so "Game default" and
 -- turning off the custom color restore what Blizzard set up.
 function addon.CaptureTextBase(fontString)
-    local font = fontString.GetFont and fontString:GetFont()
-    local base = {font = font}
+    local font, size, flags
+    if fontString.GetFont then font, size, flags = fontString:GetFont() end
+    local base = {font = font, size = size, flags = flags}
     if fontString.GetTextColor then base.color = {fontString:GetTextColor()} end
     return base
+end
+
+-- Put back exactly what CaptureTextBase saw.
+function addon.RestoreTextStyle(fontString, base)
+    if base.font and addon.IsNumber(base.size) and fontString.SetFont then
+        fontString:SetFont(base.font, base.size, base.flags or "")
+    end
+    if base.color and base.color[1] and fontString.SetTextColor then
+        fontString:SetTextColor(unpack(base.color))
+    end
 end
 
 function addon.ApplyTextStyle(fontString, db, base)

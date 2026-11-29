@@ -12,5 +12,6 @@ read_globals = {
     "UIParent", "InterfaceOptions_AddCategory", "issecretvalue",
     "COMBATLOG_XPGAIN_FIRSTPERSON", "LibStub", "MenuUtil", "UIDropDownMenu_Initialize",
     "UIDropDownMenu_AddButton", "UIDropDownMenu_CreateInfo", "UIDropDownMenu_SetWidth",
-    "UIDropDownMenu_SetText",
+    "UIDropDownMenu_SetText", "C_Reputation", "GetWatchedFactionInfo", "ReputationWatchBar",
+    "ReputationWatchStatusBarText",
 }

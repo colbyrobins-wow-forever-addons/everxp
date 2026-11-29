@@ -10,11 +10,11 @@ Keep the TOC at the last established version throughout development.
    It runs `scripts/check.sh` on Ubuntu 24.04 with the same packages as CI:
    luacheck, all Lua 5.1 suites, and TOC file validation.
 3. Leave feature and fix edits uncommitted while iterating through in-game tests.
-4. Deploy only when requested: back up the client's existing `EverXP` directory
-   outside this repository, copy only `EverXP/`, and verify copied file hashes.
-   The existing target is
-   `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`.
-   No junction is assumed. Reload the UI, or restart after TOC/file additions.
+4. The client loads the addon through a directory junction:
+   `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`
+   -> this repository's `EverXP/` folder (set up 2026-11-29). Saved edits go live
+   on `/reload`; restart the client after TOC or file additions. Remove the link
+   only with `cmd /c rmdir "<client addon folder>"`, never a recursive delete.
 5. Record the base commit (`git rev-parse --short HEAD`), uncommitted changes
    (`git status --short`), client build, date, backup, scenarios, and results.
 6. Fix issues, rerun relevant checks, and repeat requested deployment and testing
@@ -61,6 +61,35 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 - Project description, logo, license, and listing fields remain manual updates.
 
 ## Current unreleased work
+
+### 2026-11-29: Client junction set up
+
+- Replaced the copied client folder (the released 0.4.0 runtime; Lua and fonts
+  matched tag `v0.4.0`, and nine text files differed, likely line endings only)
+  with a junction to `EverXP/`. The client was running during the switch, at
+  the user's request.
+- Backup: `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-junction-ea33071-bf3462c9-59a3-4f6c-adc5-6cf548c7e98d`
+  (21 files, all SHA-256 hashes match the original). All 22 files read through
+  the junction match the source.
+- Live build: base `ea33071` plus the uncommitted reputation bar changes below.
+  Restart the client to load the new `Reputation.lua`.
+
+### 2026-11-29: Reputation bar customization (in development)
+
+- New opt-in setting **Apply these settings to the reputation bar too** applies
+  text visibility, taller bar, replacement bar (color, height), and text style
+  to the reputation bar. Reputation text mirrors Blizzard's label; the
+  replacement lets hover reach Blizzard's bar and tooltip. Turning it off
+  restores native font, height, visibility, and artwork.
+- XP and reputation replacements now share suppression of container artwork,
+  so a hidden bar in the same container cannot un-hide it.
+- Settings layout moved down 32 px below the visibility options (standalone
+  window 660 -> 692 px); check that the options canvas does not clip.
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+  New suite `tests/ever_xp_reputation_test.lua`.
+- In game (2026-11-29, through the junction): user reported "that worked";
+  individual scenarios and client build were not itemized. Accepted.
+- Committed after acceptance; no version change (TOC stays 0.4.0).
 
 ### 2026-11-11: Carried forward after 0.4.0
 

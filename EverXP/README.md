@@ -35,6 +35,12 @@ instead of the built-in highlight colors. These apply to both bar modes.
 Each appearance section has a **Reset to default** button. Resetting the bar
 restores its color and heights but keeps your default/replacement choice.
 
+Check **Apply these settings to the reputation bar too** to give the reputation
+bar the same text visibility, taller bar, replacement bar (color and height),
+and text font, size, outline, and color. Its text keeps Blizzard's reputation
+wording and tooltip. It is off by default; turning it off restores Blizzard's
+reputation bar.
+
 Bundled fonts in `EverXP/Fonts` are licensed under the SIL Open Font License
 1.1; each font's license is included beside it.
 
@@ -81,8 +87,8 @@ Release 0.4.0 contains the runtime deployed for testing on 2026-11-11 (base
 the in-game test as accepted on 2026-11-11; detailed scenarios and the client
 build were not recorded.
 
-Run all four `tests/*_test.lua` files from the repository root with Lua 5.1.
+Run all five `tests/*_test.lua` files from the repository root with Lua 5.1.
 Coverage includes XP formatting and updates, invalid inputs, settings, tooltips,
 mode switching, native visual restoration, color preview/cancel, height bounds,
 combat deferral, text fonts, outlines, sizes, colors, font availability,
-SharedMedia fonts, dropdown menus, and resets. See `DEVELOPMENT.md` in the source repository for history.
+SharedMedia fonts, dropdown menus, resets, and optional reputation-bar styling. See `DEVELOPMENT.md` in the source repository for history.

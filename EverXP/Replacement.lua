@@ -23,19 +23,29 @@ function addon.ResetBarStyle(db)
 end
 
 -- Suppress visual regions, leaving Blizzard's layout and visibility logic running.
+-- XP and reputation bars can share a container, so a region stays hidden while
+-- any active replacement owns it.
+local suppressed = {}
+
+local function ApplyAlpha(region, state)
+    state.updating = true
+    region:SetAlpha(next(state.owners) and 0 or state.alpha)
+    state.updating = false
+end
+
 local function Suppress(binding, region)
     if not region or not region.SetAlpha or binding.nativeAlphas[region] then return end
-    local state = {alpha = region:GetAlpha()}
+    local state = suppressed[region]
+    if not state then
+        state = {alpha = region:GetAlpha(), owners = {}}
+        suppressed[region] = state
+        hooksecurefunc(region, "SetAlpha", function(_, alpha)
+            if state.updating then return end
+            state.alpha = alpha
+            if next(state.owners) then ApplyAlpha(region, state) end
+        end)
+    end
     binding.nativeAlphas[region] = state
-    hooksecurefunc(region, "SetAlpha", function(_, alpha)
-        if state.updating then return end
-        state.alpha = alpha
-        if binding.replacementActive then
-            state.updating = true
-            region:SetAlpha(0)
-            state.updating = false
-        end
-    end)
 end
 
 local function CreateReplacement(binding)
@@ -45,7 +55,9 @@ local function CreateReplacement(binding)
     frame:SetPoint("BOTTOMLEFT", native, "BOTTOMLEFT")
     frame:SetPoint("BOTTOMRIGHT", native, "BOTTOMRIGHT")
     frame:SetFrameLevel(native:GetFrameLevel() + 5)
-    frame:EnableMouse(true)
+    -- The reputation replacement lets hover reach Blizzard's bar and tooltip.
+    local reputation = binding.kind == "reputation"
+    frame:EnableMouse(not reputation)
     local background = frame:CreateTexture(nil, "BACKGROUND")
     background:SetAllPoints()
     background:SetColorTexture(0.04, 0.04, 0.04, 1)
@@ -82,9 +94,12 @@ local function CreateReplacement(binding)
     frame.textBase = addon.CaptureTextBase(frame.text)
     frame.text:SetShadowColor(0, 0, 0, 0.8)
     frame.text:SetShadowOffset(1, -1)
-    local hover = {bar = frame, label = frame.text}
-    addon.HookXPHover(hover, function() addon.UpdateReplacement(binding, binding.settings) end)
-    binding.replacementFrame, binding.replacementHover = frame, hover
+    if not reputation then
+        local hover = {bar = frame, label = frame.text}
+        addon.HookXPHover(hover, function() addon.UpdateReplacement(binding, binding.settings) end)
+        binding.replacementHover = hover
+    end
+    binding.replacementFrame = frame
     binding.nativeAlphas = {}
     Suppress(binding, native)
     Suppress(binding, binding.label)
@@ -95,23 +110,25 @@ end
 
 function addon.UpdateReplacement(binding, settings)
     binding.settings = settings
+    local reputation = binding.kind == "reputation"
+    local wanted = settings.replacement and (not reputation or settings.reputation)
     local combat = InCombatLockdown and InCombatLockdown()
-    if settings.replacement and not binding.replacementFrame and not combat then
+    if wanted and not binding.replacementFrame and not combat then
         CreateReplacement(binding)
     end
     local frame = binding.replacementFrame
     if not frame then return end
-    -- Defer switching modes during combat, but continue updating XP and color.
+    -- Defer switching modes during combat, but continue updating values and color.
     if not combat then
-        binding.useReplacement = settings.replacement
+        binding.useReplacement = wanted
         frame:SetHeight(addon.ReplacementHeight(settings))
     end
-    local data = addon.ReadXP()
+    local data
+    if reputation then data = addon.ReadReputation(binding) else data = addon.ReadXP() end
     binding.replacementActive = binding.useReplacement and binding.bar:IsShown() and data ~= nil
     for region, state in pairs(binding.nativeAlphas) do
-        state.updating = true
-        region:SetAlpha(binding.replacementActive and 0 or state.alpha)
-        state.updating = false
+        state.owners[binding] = binding.replacementActive or nil
+        ApplyAlpha(region, state)
     end
     frame:SetShown(binding.replacementActive)
     if not binding.replacementActive then return end
@@ -123,7 +140,14 @@ function addon.UpdateReplacement(binding, settings)
     frame.rested:SetMinMaxValues(0, data.maximum)
     frame.rested:SetValue(math.min(data.maximum, data.current + (data.rested or 0)))
     addon.ApplyTextStyle(frame.text, settings, frame.textBase)
-    frame.text:SetText(addon.StyledXP(data, settings.customTextColor))
-    frame.text:SetShown(not settings.mouseoverOnly or binding.replacementHover.hovered)
-    if binding.replacementHover.hovered then addon.ShowXPTooltip(binding.replacementHover) end
+    local hover = binding.replacementHover
+    if reputation then
+        frame.text:SetText(addon.ReputationText(binding.label, data, settings.customTextColor) or "")
+    else
+        frame.text:SetText(addon.StyledXP(data, settings.customTextColor))
+    end
+    local hovered
+    if hover then hovered = hover.hovered else hovered = binding.hovered end
+    frame.text:SetShown(not settings.mouseoverOnly or hovered == true)
+    if hover and hover.hovered then addon.ShowXPTooltip(hover) end
 end

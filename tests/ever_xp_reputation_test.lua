@@ -1,0 +1,171 @@
+local addon = {}
+assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
+assert(loadfile("EverXP/Reputation.lua"))("EverXP", addon)
+assert(loadfile("EverXP/TextStyle.lua"))("EverXP", addon)
+
+-- Standing progress.
+local details = addon.ReputationDetails("Stormwind", 3000, 9000, 4500)
+assert(details.name == "Stormwind" and details.current == 1500 and details.maximum == 6000)
+assert(details.percent == 25)
+local capped = addon.ReputationDetails("Darnassus", 42000, 42000, 42999)
+assert(capped.current == 1 and capped.maximum == 1, "Capped standing shows a full bar")
+assert(addon.ReputationDetails("x", 0, 100, 150).current == 100, "Value is clamped to the standing")
+assert(addon.ReputationDetails("x", nil, 100, 5) == nil and addon.ReputationDetails("x", 0, 100, 0 / 0) == nil)
+
+-- Data sources: modern API, then classic, then the native bar.
+C_Reputation = {GetWatchedFactionData = function()
+    return {name = "Ironforge", currentReactionThreshold = 0, nextReactionThreshold = 3000,
+        currentStanding = 750}
+end}
+GetWatchedFactionInfo = function() error("Classic API is not used when the modern one answers") end
+assert(addon.ReadReputation().name == "Ironforge" and addon.ReadReputation().current == 750)
+C_Reputation = {GetWatchedFactionData = function() return nil end}
+GetWatchedFactionInfo = function() return "Gnomeregan", 4, 3000, 9000, 6000 end
+assert(addon.ReadReputation().name == "Gnomeregan" and addon.ReadReputation().current == 3000)
+GetWatchedFactionInfo = function() return nil end
+assert(addon.ReadReputation() == nil, "No watched faction")
+C_Reputation, GetWatchedFactionInfo = nil, nil
+local nativeFill = {GetMinMaxValues = function() return 0, 200 end, GetValue = function() return 50 end}
+assert(addon.ReadReputation({bar = {StatusBar = nativeFill}}).current == 50, "Native bar fallback")
+
+-- Text mirrors Blizzard's label, falling back to our own format.
+local label = {GetText = function() return "|cff00ff00Ironforge|r 750 / 3000" end}
+assert(addon.ReputationText(label, details) == "|cff00ff00Ironforge|r 750 / 3000")
+assert(addon.ReputationText(label, details, true) == "Ironforge 750 / 3000", "Custom color strips codes")
+assert(addon.ReputationText({GetText = function() return "" end}, details) == "Stormwind 1,500 / 6,000")
+assert(addon.ReputationText(nil, nil) == nil)
+
+-- Restoring a captured font puts back size and flags too.
+local restored = {}
+function restored:SetFont(...) self.font = {...} end
+function restored:SetTextColor(...) self.color = {...} end
+addon.RestoreTextStyle(restored, {font = "base", size = 11, flags = "OUTLINE", color = {1, 0.8, 0}})
+assert(restored.font[1] == "base" and restored.font[2] == 11 and restored.font[3] == "OUTLINE")
+assert(restored.color[2] == 0.8)
+
+-- Full addon: one container holding both an XP bar and a reputation bar.
+local combat = false
+InCombatLockdown = function() return combat end
+local handler
+local methods = {}
+local function Widget(fields)
+    local widget = setmetatable(fields or {}, {__index = methods})
+    widget.alpha, widget.scripts = widget.alpha or 1, {}
+    if widget.shown == nil then widget.shown = true end
+    return widget
+end
+function methods:GetAlpha() return self.alpha end
+function methods:SetAlpha(value) self.alpha = value end
+function methods:IsShown() return self.shown end
+function methods:Show() self.shown = true end
+function methods:Hide() self.shown = false end
+function methods:SetShown(value) self.shown = value end
+function methods:GetFrameLevel() return 1 end
+function methods:GetParent() return {} end
+function methods:GetRegions() return unpack(self.regions or {}) end
+function methods:CreateTexture() return Widget() end
+function methods:CreateFontString() return Widget() end
+function methods:GetFont() return self.fontPath or "font", self.fontSize or 10, self.flags or "" end
+function methods:SetFont(font, size, flags) self.fontPath, self.fontSize, self.flags = font, size, flags end
+function methods:GetText() return self.text end
+function methods:SetText(text) self.text = text end
+function methods:SetFormattedText(format, ...) self.text = string.format(format, ...) end
+function methods:GetHeight() return self.height or 13 end
+function methods:SetHeight(value) assert(not combat); self.height = value end
+function methods:SetValue(value) self.value = value end
+function methods:SetMinMaxValues(_, high) self.maximum = high end
+function methods:SetStatusBarColor(...) self.color = {...} end
+function methods:HookScript(event, callback)
+    local previous = self.scripts[event]
+    self.scripts[event] = function(...)
+        if previous then previous(...) end
+        callback(...)
+    end
+end
+function methods:RegisterEvent() end
+function methods:SetScript(event, callback) if event == "OnEvent" then handler = callback end end
+for _, name in ipairs({"SetPoint", "SetAllPoints", "SetFrameLevel", "EnableMouse",
+    "SetColorTexture", "SetStatusBarTexture", "SetShadowColor", "SetShadowOffset",
+    "SetWidth", "SetJustifyH"}) do methods[name] = function() end end
+CreateFrame = function() return Widget({shown = false}) end
+hooksecurefunc = function(object, method, callback)
+    local original = assert(object[method])
+    object[method] = function(...) original(...); callback(...) end
+end
+GameTooltip = nil
+UnitXP = function() return 100 end
+UnitXPMax = function() return 400 end
+UnitLevel = function() return 10 end
+GetXPExhaustion = function() return 0 end
+GetWatchedFactionInfo = function() return "Stormwind", 4, 3000, 9000, 4500 end
+SlashCmdList, DEFAULT_CHAT_FRAME = {}, {AddMessage = function() end}
+MainMenuExpBar, ReputationWatchBar = nil, nil
+addon.RegisterSettings = function() end
+
+local artwork = Widget()
+local xpText, repText = Widget({shown = false}), Widget({shown = false, text = "Stormwind 1500 / 6000"})
+local xpBar = Widget({OverlayFrame = {Text = xpText}})
+local repBar = Widget({OverlayFrame = {Text = repText}, shown = false})
+local container = Widget({regions = {artwork}, bars = {[1] = xpBar, [2] = repBar}})
+StatusTrackingBarInfo = {BarsEnum = {Experience = 1, Reputation = 2}}
+StatusTrackingBarManager = {barContainers = {container}}
+EverXPDB = {}
+assert(loadfile("EverXP/Presentation.lua"))("EverXP", addon)
+assert(loadfile("EverXP/Replacement.lua"))("EverXP", addon)
+assert(loadfile("EverXP/EverXP.lua"))("EverXP", addon)
+
+-- Off by default: Blizzard's reputation text, font, and visibility are untouched.
+assert(EverXPDB.reputation == false)
+assert(repText.fontSize == nil and repText.text == "Stormwind 1500 / 6000")
+repBar.shown = true
+repBar.scripts.OnShow()
+repText:Hide()
+assert(not repText.shown, "Blizzard's hover-only reputation text keeps working")
+repText:Show()
+assert(repText.shown)
+
+-- On: same text style and visibility as the XP bar.
+EverXPDB.reputation, EverXPDB.textSize, EverXPDB.textFont = true, 16, "friz"
+SlashCmdList.EVERXP("mouseover")
+assert(repText.fontSize == 16 and repText.fontPath == "Fonts\\FRIZQT__.TTF")
+assert(not repText.shown, "Mouseover-only hides reputation text")
+repText:Show()
+assert(not repText.shown, "Blizzard cannot override mouseover-only")
+repBar.scripts.OnEnter(repBar)
+assert(repText.shown, "Hover shows reputation text")
+repBar.scripts.OnLeave()
+assert(not repText.shown)
+SlashCmdList.EVERXP("always")
+assert(repText.shown, "Always mode shows reputation text")
+SlashCmdList.EVERXP("tall")
+assert(repBar.height == 18, "Taller bar applies to reputation")
+
+-- Replacement mode: the reputation bar gets its own replacement.
+EverXPDB.replacement = true
+xpBar.shown = false
+xpBar.scripts.OnHide()
+handler(nil, "UPDATE_FACTION")
+assert(artwork.alpha == 0 and repBar.alpha == 0, "Reputation replacement hides native artwork")
+-- XP bar is hidden in the same container: it must not restore the shared artwork.
+handler(nil, "PLAYER_XP_UPDATE", "player")
+assert(artwork.alpha == 0, "Inactive XP replacement does not un-hide shared artwork")
+artwork:SetAlpha(0.7)
+assert(artwork.alpha == 0, "Native alpha refreshes stay suppressed")
+
+-- Off again: everything goes back to Blizzard.
+EverXPDB.reputation = false
+SlashCmdList.EVERXP("status")
+assert(artwork.alpha == 0.7 and repBar.alpha == 1, "Native artwork restored with its latest alpha")
+assert(repText.fontPath == "font" and repText.fontSize == 10 and repText.flags == "",
+    "Original reputation font restored")
+assert(repBar.height == 13, "Original reputation height restored")
+repText:Hide()
+assert(not repText.shown, "Visibility handed back to Blizzard")
+
+-- With both options on and the XP bar shown, the XP replacement keeps the artwork hidden.
+EverXPDB.reputation = true
+xpBar.shown, repBar.shown = true, false
+xpBar.scripts.OnShow()
+repBar.scripts.OnHide()
+assert(artwork.alpha == 0 and xpBar.alpha == 0, "XP replacement owns the shared artwork")
+io.write("EverXP reputation tests passed.\n")

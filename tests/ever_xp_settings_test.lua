@@ -61,6 +61,10 @@ combat = false
 window.scripts.OnEvent(window)
 assert(window.notice.text:find("immediately", 1, true))
 assert(applied == 4, "Each click applies preferences once")
+assert(not window.reputation.checked, "Reputation styling is off by default")
+window.reputation.checked = true
+window.reputation.scripts.OnClick(window.reputation)
+assert(db.reputation == true and window.reputation.checked and applied == 5, "Reputation option saves and applies")
 db = {mouseoverOnly = true, tall = false}
 local reopened = addon.OpenSettings(GetSettings, Apply)
 assert(reopened == window and #UISpecialFrames == 1, "Reopen reuses window and Escape registration")

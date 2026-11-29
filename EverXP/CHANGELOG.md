@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Optionally apply the same customization to the reputation bar: check
+  **Apply these settings to the reputation bar too** to use the XP text
+  visibility, taller bar, replacement bar color and height, and text font,
+  size, outline, and color there as well. Off by default.
+
 ## 0.4.0 - 2026-11-11
 
 - Customize the XP text in settings: font, size (8 to 24 pt), outline

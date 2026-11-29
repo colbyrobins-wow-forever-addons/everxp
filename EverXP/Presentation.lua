@@ -45,6 +45,7 @@ function addon.StyleXP(binding, settings)
         label:SetShadowOffset(1, -1)
         label:SetJustifyH("CENTER")
     end
+    binding.styled = true
     if InCombatLockdown and InCombatLockdown() then return end
     binding.heights = binding.heights or {}
     for _, region in pairs({bar = binding.bar, fill = binding.bar.StatusBar,
@@ -60,18 +61,29 @@ function addon.StyleXP(binding, settings)
     end
 end
 
+-- Undo StyleXP when reputation styling is turned off. Heights wait for combat to end.
+function addon.UnstyleXP(binding)
+    if not binding.styled then return end
+    if binding.textBase then addon.RestoreTextStyle(binding.label, binding.textBase) end
+    if InCombatLockdown and InCombatLockdown() then return end
+    for region, height in pairs(binding.heights or {}) do region:SetHeight(height) end
+    binding.styled = false
+end
+
+-- Reputation bars track hover for text visibility but keep Blizzard's tooltip.
 function addon.HookXPHover(binding, refresh)
+    local xp = binding.kind ~= "reputation"
     local function Enter(target)
         binding.hovered, binding.hoverTarget = true, target
-        hovered = binding
+        if xp then hovered = binding end
         refresh()
-        addon.ShowXPTooltip(binding)
+        if xp then addon.ShowXPTooltip(binding) end
     end
     local function Leave()
         binding.hovered = false
         if hovered == binding then hovered = nil end
         refresh()
-        if GameTooltip and GameTooltip:IsOwned(binding.hoverTarget or binding.bar) then
+        if xp and GameTooltip and GameTooltip:IsOwned(binding.hoverTarget or binding.bar) then
             GameTooltip:Hide()
         end
     end
