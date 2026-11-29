@@ -49,14 +49,16 @@ Branch pushes and pull requests targeting `master` run checks without publishing
 The local archive keeps its existing name; the automated archive uses the
 packager's version/flavor naming, as in Pally Seal Cooldowns.
 
-## Publishing setup still required
+## Publishing setup
 
 - `origin` is `https://github.com/colbyrobins-wow-forever-addons/everxp.git`.
-  As of 2026-11-11 it holds `master` (CI passing) and tags `v0.1.0`-`v0.3.0`.
-- Add the verified EverXP CurseForge project ID as `## X-Curse-Project-ID` in
-  `EverXP/EverXP.toc`, and configure the repository secret `CF_API_TOKEN`.
-  No ID or token has been guessed or copied from the other addon.
-- Without both values the workflow warns and skips CurseForge upload, while
+  As of 2026-11-29 it holds `master` (CI passing) and tags `v0.1.0`-`v0.5.0`.
+- The EverXP CurseForge project ID, 1750530 (provided by the user on
+  2026-11-29), is in `EverXP/EverXP.toc` as `## X-Curse-Project-ID`.
+- The repository secret `CF_API_TOKEN` must be set by the user
+  (`gh secret set CF_API_TOKEN --repo colbyrobins-wow-forever-addons/everxp`).
+  Check with `gh secret list`; the value is never recorded here.
+- Without both, the workflow warns and skips the CurseForge upload, while
   GitHub release creation can proceed. Verify the public listing separately.
 - Project description, logo, license, and listing fields remain manual updates.
 
@@ -64,10 +66,13 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ### 2026-11-29: Carried forward after 0.5.0
 
-- CurseForge does not have 0.4.0 or 0.5.0: the release workflow skips the
+- CurseForge does not have 0.4.0 or 0.5.0: the release workflow skipped the
   upload without `## X-Curse-Project-ID` in the TOC and the `CF_API_TOKEN`
-  secret. Configure both, or upload `dist/EverXP-0.5.0.zip` manually with
-  `release/UPLOAD-GUIDE.md`.
+  secret. The published `v0.5.0` tag lacks the project ID, so upload
+  `dist/EverXP-0.5.0.zip` manually with `release/UPLOAD-GUIDE.md` if wanted.
+- Project ID 1750530 added to the TOC (no version change; ships with the next
+  release). `CF_API_TOKEN` secret: pending, set by the user. Automatic upload
+  is unverified until the next tag's workflow run.
 
 ## Test record template
 
