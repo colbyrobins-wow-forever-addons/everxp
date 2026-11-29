@@ -33,6 +33,8 @@ local dropdowns = 0
 -- UIDropDownMenu, and finally a button that cycles through the options.
 -- options() returns the current choices; lookup(key) resolves the saved one.
 local function Dropdown(window, x, y, options, lookup, key, label)
+    local parent = window.content or window
+    y = y + (window.layoutOffset or 0)
     local function Selected() return lookup(window.getSettings()[key]) end
     local function Select(value)
         window.getSettings()[key] = value
@@ -40,7 +42,7 @@ local function Dropdown(window, x, y, options, lookup, key, label)
         window:Refresh()
     end
     if type(MenuUtil) == "table" then
-        local ok, control = pcall(CreateFrame, "DropdownButton", nil, window, "WowStyle1DropdownTemplate")
+        local ok, control = pcall(CreateFrame, "DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
         if ok and control and control.SetupMenu then
             control:SetPoint("TOPLEFT", x, y)
             control:SetWidth(180)
@@ -58,7 +60,7 @@ local function Dropdown(window, x, y, options, lookup, key, label)
     if type(UIDropDownMenu_Initialize) == "function" and type(UIDropDownMenu_AddButton) == "function" then
         -- Classic dropdowns look up child regions by global name.
         dropdowns = dropdowns + 1
-        local control = CreateFrame("Frame", "EverXPDropdown" .. dropdowns, window, "UIDropDownMenuTemplate")
+        local control = CreateFrame("Frame", "EverXPDropdown" .. dropdowns, parent, "UIDropDownMenuTemplate")
         control:SetPoint("TOPLEFT", x - 16, y + 2)
         if UIDropDownMenu_SetWidth then UIDropDownMenu_SetWidth(control, 160) end
         UIDropDownMenu_Initialize(control, function(_, level)
@@ -76,7 +78,7 @@ local function Dropdown(window, x, y, options, lookup, key, label)
         return control
     end
     -- Left-click cycles forward, right-click backward.
-    local control = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+    local control = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     control:SetPoint("TOPLEFT", x, y)
     control:SetSize(190, 24)
     control:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -87,10 +89,29 @@ local function Dropdown(window, x, y, options, lookup, key, label)
     return control
 end
 
-local function BuildControls(window)
+-- Settings canvases and small screens can be shorter than the controls, so
+-- they scroll when the client has a scroll frame template. Without one, the
+-- controls sit directly on the frame.
+local CONTENT_HEIGHT = 700
+local function ScrollArea(window, top)
+    local ok, scroll = pcall(CreateFrame, "ScrollFrame", nil, window, "UIPanelScrollFrameTemplate")
+    if not ok or not scroll or not scroll.SetScrollChild then return window end
+    scroll:SetPoint("TOPLEFT", 0, top)
+    scroll:SetPoint("BOTTOMRIGHT", -30, 8)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(420, CONTENT_HEIGHT)
+    scroll:SetScrollChild(content)
+    window.scroll = scroll
+    return content
+end
+
+local function BuildControls(window, top)
+    local host, dy = ScrollArea(window, top), 0
+    if host ~= window then window.content, dy = host, -top end
+    window.layoutOffset = dy
     local function Text(text, y, font)
-        local label = window:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
-        label:SetPoint("TOPLEFT", 24, y)
+        local label = host:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
+        label:SetPoint("TOPLEFT", 24, y + dy)
         label:SetWidth(392)
         label:SetJustifyH("LEFT")
         label:SetText(text)
@@ -98,8 +119,8 @@ local function BuildControls(window)
     end
     Text("XP text visibility", -48, "GameFontNormal")
     local function Reset(y, reset)
-        local control = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
-        control:SetPoint("TOPLEFT", 296, y + 4)
+        local control = CreateFrame("Button", nil, host, "UIPanelButtonTemplate")
+        control:SetPoint("TOPLEFT", 296, y + dy + 4)
         control:SetSize(120, 22)
         control:SetText("Reset to default")
         control:SetScript("OnClick", function()
@@ -110,8 +131,8 @@ local function BuildControls(window)
         return control
     end
     local function Check(text, y, change)
-        local control = CreateFrame("CheckButton", nil, window, "UICheckButtonTemplate")
-        control:SetPoint("TOPLEFT", 20, y)
+        local control = CreateFrame("CheckButton", nil, host, "UICheckButtonTemplate")
+        control:SetPoint("TOPLEFT", 20, y + dy)
         control.Text:SetText(text)
         control:SetScript("OnClick", function(self)
             change(window.getSettings(), self:GetChecked() == true)
@@ -129,18 +150,32 @@ local function BuildControls(window)
     window.tall = Check("Use a taller default XP bar", -208, function(db, checked) db.tall = checked end)
     window.defaultBar = Check("Use Blizzard's default bar", -246, function(db) db.replacement = false end)
     window.replacement = Check("Use a solid replacement bar", -278, function(db) db.replacement = true end)
-    window.color = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
-    window.color:SetPoint("TOPLEFT", 24, -318)
+    window.color = CreateFrame("Button", nil, host, "UIPanelButtonTemplate")
+    window.color:SetPoint("TOPLEFT", 24, -318 + dy)
     window.color:SetSize(190, 24)
     window.color:SetText("Choose replacement color")
     window.color:SetScript("OnClick", function() PickColor(window, "barColor", {0.58, 0.2, 0.85}) end)
     window.swatch = window.color:CreateTexture(nil, "OVERLAY")
     window.swatch:SetPoint("LEFT", window.color, "RIGHT", 12, 0)
     window.swatch:SetSize(24, 24)
-    Text("The lighter area previews rested XP in your chosen color.", -358)
-    window.heightLabel = Text("", -390, "GameFontNormal")
-    window.height = CreateFrame("Slider", nil, window, "OptionsSliderTemplate")
-    window.height:SetPoint("TOPLEFT", 28, -418)
+    Text("Reputation replacement color (when applied to the reputation bar)", -358)
+    window.repColorMode = Dropdown(window, 24, -374, function() return addon.REPUTATION_COLOR_MODES end,
+        function(value) return addon.TextOption(addon.REPUTATION_COLOR_MODES, value) end,
+        "reputationColorMode", "Reputation color")
+    window.repColor = CreateFrame("Button", nil, host, "UIPanelButtonTemplate")
+    window.repColor:SetPoint("TOPLEFT", 226, -376 + dy)
+    window.repColor:SetSize(150, 24)
+    window.repColor:SetText("Choose rep color")
+    window.repColor:SetScript("OnClick", function()
+        PickColor(window, "reputationColor", addon.REPUTATION_COLOR_DEFAULT)
+    end)
+    window.repSwatch = window.repColor:CreateTexture(nil, "OVERLAY")
+    window.repSwatch:SetPoint("LEFT", window.repColor, "RIGHT", 12, 0)
+    window.repSwatch:SetSize(24, 24)
+    Text("The lighter area previews rested XP in your chosen color.", -414)
+    window.heightLabel = Text("", -446, "GameFontNormal")
+    window.height = CreateFrame("Slider", nil, host, "OptionsSliderTemplate")
+    window.height:SetPoint("TOPLEFT", 28, -474 + dy)
     window.height:SetSize(340, 16)
     window.height:SetMinMaxValues(8, 32)
     window.height:SetValueStep(1)
@@ -154,21 +189,21 @@ local function BuildControls(window)
         window.apply()
         window:Refresh()
     end)
-    Text("XP text appearance", -468, "GameFontNormal")
-    window.resetText = Reset(-468, addon.ResetTextStyle)
+    Text("XP text appearance", -524, "GameFontNormal")
+    window.resetText = Reset(-524, addon.ResetTextStyle)
     local function Caption(text, x)
-        local caption = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        caption:SetPoint("TOPLEFT", x, -492)
+        local caption = host:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        caption:SetPoint("TOPLEFT", x, -548 + dy)
         caption:SetText(text)
     end
     Caption("Font", 24)
     Caption("Outline", 226)
-    window.font = Dropdown(window, 24, -508, addon.TextFonts, addon.FontOption, "textFont", "Font")
-    window.outline = Dropdown(window, 226, -508, function() return addon.TEXT_OUTLINES end,
+    window.font = Dropdown(window, 24, -564, addon.TextFonts, addon.FontOption, "textFont", "Font")
+    window.outline = Dropdown(window, 226, -564, function() return addon.TEXT_OUTLINES end,
         function(value) return addon.TextOption(addon.TEXT_OUTLINES, value) end, "textOutline", "Outline")
-    window.sizeLabel = Text("", -548, "GameFontNormal")
-    window.size = CreateFrame("Slider", nil, window, "OptionsSliderTemplate")
-    window.size:SetPoint("TOPLEFT", 28, -576)
+    window.sizeLabel = Text("", -604, "GameFontNormal")
+    window.size = CreateFrame("Slider", nil, host, "OptionsSliderTemplate")
+    window.size:SetPoint("TOPLEFT", 28, -632 + dy)
     window.size:SetSize(340, 16)
     window.size:SetMinMaxValues(addon.TEXT_SIZE_MIN, addon.TEXT_SIZE_MAX)
     window.size:SetValueStep(1)
@@ -181,16 +216,16 @@ local function BuildControls(window)
         window.apply()
         window:Refresh()
     end)
-    window.customColor = Check("Custom text color", -614, function(db, checked) db.customTextColor = checked end)
-    window.textColor = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
-    window.textColor:SetPoint("TOPLEFT", 226, -616)
+    window.customColor = Check("Custom text color", -670, function(db, checked) db.customTextColor = checked end)
+    window.textColor = CreateFrame("Button", nil, host, "UIPanelButtonTemplate")
+    window.textColor:SetPoint("TOPLEFT", 226, -672 + dy)
     window.textColor:SetSize(150, 24)
     window.textColor:SetText("Choose text color")
     window.textColor:SetScript("OnClick", function() PickColor(window, "textColor", {1, 1, 1}) end)
     window.textSwatch = window.textColor:CreateTexture(nil, "OVERLAY")
     window.textSwatch:SetPoint("LEFT", window.textColor, "RIGHT", 12, 0)
     window.textSwatch:SetSize(24, 24)
-    window.notice = Text("", -656)
+    window.notice = Text("", -712)
     function window:Refresh()
         local db = self.getSettings()
         self.font.update()
@@ -213,6 +248,11 @@ local function BuildControls(window)
         local color = db.barColor or {0.58, 0.2, 0.85}
         self.swatch:SetColorTexture(color[1], color[2], color[3], 1)
         self.color:SetEnabled(db.replacement and ColorPickerFrame ~= nil)
+        self.repColorMode.update()
+        local repColor = db.reputationColor or addon.REPUTATION_COLOR_DEFAULT
+        self.repSwatch:SetColorTexture(repColor[1], repColor[2], repColor[3], 1)
+        self.repColor:SetEnabled(db.replacement == true and db.reputation == true
+            and db.reputationColorMode == "custom" and ColorPickerFrame ~= nil)
         local height = addon.ReplacementHeight(db)
         self.heightLabel:SetText("Replacement bar height: " .. height .. " px")
         self.refreshing = true
@@ -239,7 +279,7 @@ function addon.OpenSettings(getSettings, apply)
     end
     if not window then
         window = CreateFrame("Frame", "EverXPSettingsWindow", UIParent, "BasicFrameTemplateWithInset")
-        window:SetSize(440, 692)
+        window:SetSize(460, 560)
         window:SetPoint("CENTER")
         window:SetFrameStrata("DIALOG")
         window:SetClampedToScreen(true)
@@ -251,7 +291,7 @@ function addon.OpenSettings(getSettings, apply)
         window.TitleText:SetText("EverXP")
         UISpecialFrames[#UISpecialFrames + 1] = "EverXPSettingsWindow"
 
-        BuildControls(window)
+        BuildControls(window, -40)
     end
     window.getSettings, window.apply = getSettings, apply
     window:Refresh()
@@ -271,7 +311,7 @@ function addon.RegisterSettings(getSettings, apply)
     local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 24, -16)
     title:SetText("EverXP")
-    BuildControls(panel)
+    BuildControls(panel, -40)
     if modern then
         category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
         Settings.RegisterAddOnCategory(category)

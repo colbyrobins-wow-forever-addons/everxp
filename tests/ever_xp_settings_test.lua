@@ -1,5 +1,6 @@
 local addon = {}
 assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
+assert(loadfile("EverXP/Reputation.lua"))("EverXP", addon)
 assert(loadfile("EverXP/TextStyle.lua"))("EverXP", addon)
 assert(loadfile("EverXP/Replacement.lua"))("EverXP", addon)
 local combat = false
@@ -12,6 +13,7 @@ function methods:SetValue(value)
     if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, value) end
 end
 function methods:SetEnabled(value) self.enabled = value end
+function methods:SetScrollChild(child) self.child = child end
 function methods:SetColorTexture(...) self.color = {...} end
 function methods:SetText(text) self.text = text end
 function methods:SetChecked(checked) self.checked = checked end
@@ -44,6 +46,8 @@ local function GetSettings() return db end
 local function Apply() applied = applied + 1 end
 local window = addon.OpenSettings(GetSettings, Apply)
 assert(window.TitleText.text == "EverXP", "Show the renamed addon title")
+assert(window.scroll and window.scroll.child == window.content and window.layoutOffset == 40,
+    "Controls scroll inside the window when the client has a scroll frame")
 assert(window.shown and window.always.checked and not window.mouseover.checked)
 assert(#UISpecialFrames == 1 and UISpecialFrames[1] == "EverXPSettingsWindow")
 window.mouseover.scripts.OnClick(window.mouseover)
@@ -65,11 +69,27 @@ assert(not window.reputation.checked, "Reputation styling is off by default")
 window.reputation.checked = true
 window.reputation.scripts.OnClick(window.reputation)
 assert(db.reputation == true and window.reputation.checked and applied == 5, "Reputation option saves and applies")
+assert(window.repColorMode.text:find("Standing color", 1, true), "Standing color is the default mode")
+assert(not window.repColor.enabled, "Custom color button waits for custom mode")
+window.repColorMode.scripts.OnClick(window.repColorMode, "LeftButton")
+assert(db.reputationColorMode == "xp" and window.repColorMode.text:find("Same as XP bar", 1, true))
+window.repColorMode.scripts.OnClick(window.repColorMode, "LeftButton")
+assert(db.reputationColorMode == "custom" and not window.repColor.enabled, "Needs replacement mode")
+db.replacement = true
+window:Refresh()
+assert(window.repColor.enabled == false, "No color picker in this client stub")
+ColorPickerFrame = {}
+window:Refresh()
+assert(window.repColor.enabled, "Custom mode with replacement enables the color button")
+ColorPickerFrame = nil
 db = {mouseoverOnly = true, tall = false}
 local reopened = addon.OpenSettings(GetSettings, Apply)
 assert(reopened == window and #UISpecialFrames == 1, "Reopen reuses window and Escape registration")
 assert(window.mouseover.checked and not window.tall.checked, "Reopen reflects current saved preferences")
 io.write("EverXP settings tests passed.\n")
+
+-- Without a scroll frame template the controls sit directly on the frame.
+methods.SetScrollChild = nil
 
 local function CheckMenu(modern)
     local menuAddon = setmetatable({}, {__index = addon})
@@ -96,6 +116,7 @@ local function CheckMenu(modern)
     assert(loadfile("EverXP/Settings.lua"))("EverXP", menuAddon)
     local menu = menuAddon.RegisterSettings(GetSettings, Apply)
     assert(menu == registered and not menu:IsShown(), "Register without opening settings")
+    assert(menu.content == nil and menu.layoutOffset == 0, "No scroll template: controls stay on the panel")
     assert(menuAddon.RegisterSettings(GetSettings, Apply) == menu and count == 1,
         "Repeated addon events must not duplicate the menu")
     menu:Show()

@@ -5,6 +5,7 @@ addon.RegisterSettings = function(getSettings, apply)
     registrations = registrations + 1
 end
 assert(loadfile("EverXP/XPText.lua"))("EverXP", addon)
+assert(loadfile("EverXP/Reputation.lua"))("EverXP", addon)
 assert(loadfile("EverXP/TextStyle.lua"))("EverXP", addon)
 assert(addon.FormatXP(12500, 20000) == "12,500 / 20,000 XP -- 62.5% -- 7,500 XP till level")
 assert(addon.FormatXP(0, 400) == "0 / 400 XP -- 0.0% -- 400 XP till level")

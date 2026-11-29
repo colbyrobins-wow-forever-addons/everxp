@@ -11,6 +11,7 @@ local function Settings()
     EverXPDB.replacement = EverXPDB.replacement == true
     EverXPDB.reputation = EverXPDB.reputation == true
     addon.NormalizeColor(EverXPDB)
+    addon.NormalizeReputationColor(EverXPDB)
     addon.NormalizeTextStyle(EverXPDB)
     return EverXPDB
 end

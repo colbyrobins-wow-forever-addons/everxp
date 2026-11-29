@@ -6,6 +6,9 @@
   **Apply these settings to the reputation bar too** to use the XP text
   visibility, taller bar, replacement bar color and height, and text font,
   size, outline, and color there as well. Off by default.
+- Choose the reputation replacement color: **Standing color** (Blizzard's
+  hostile-to-exalted colors, the default), **Same as XP bar**, or **Custom color**
+  with **Choose rep color**. **Reset to default** for bar appearance resets it too.
 
 ## 0.4.0 - 2026-11-11
 

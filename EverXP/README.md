@@ -40,6 +40,9 @@ bar the same text visibility, taller bar, replacement bar (color and height),
 and text font, size, outline, and color. Its text keeps Blizzard's reputation
 wording and tooltip. It is off by default; turning it off restores Blizzard's
 reputation bar.
+Its replacement bar color follows **Reputation replacement color**: **Standing
+color** (the default, Blizzard's colors from hostile to exalted), **Same as XP
+bar**, or **Custom color** chosen with **Choose rep color**.
 
 Bundled fonts in `EverXP/Fonts` are licensed under the SIL Open Font License
 1.1; each font's license is included beside it.

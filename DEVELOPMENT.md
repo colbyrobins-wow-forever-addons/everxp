@@ -62,6 +62,28 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2026-11-29: Settings layout scrolls
+
+- In game, the user reported settings going off screen after the reputation
+  color row was added. The controls now sit in a scroll frame
+  (`UIPanelScrollFrameTemplate`) in both the options panel and the standalone
+  window (now 460 x 560). Mouse wheel scrolls. Without the template, the old
+  fixed layout is used.
+- Local: `scripts/check.ps1` passed.
+- In game (2026-11-29, through the junction): user reported "it works".
+  Accepted.
+
+### 2026-11-29: Reputation replacement color options
+
+- New **Reputation replacement color** dropdown: Standing color (default, from
+  `FACTION_BAR_COLORS` by watched-faction reaction), Same as XP bar, or Custom
+  color with its own picker. Bar reset also resets it.
+- The added row pushed settings off screen in game; fixed by the scrolling
+  layout above.
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+  In game (2026-11-29): user reported "it works". Accepted.
+- No version change (TOC stays 0.4.0).
+
 ### 2026-11-29: Client junction set up
 
 - Replaced the copied client folder (the released 0.4.0 runtime; Lua and fonts

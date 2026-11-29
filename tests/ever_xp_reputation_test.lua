@@ -35,6 +35,26 @@ assert(addon.ReputationText(label, details, true) == "Ironforge 750 / 3000", "Cu
 assert(addon.ReputationText({GetText = function() return "" end}, details) == "Stormwind 1,500 / 6,000")
 assert(addon.ReputationText(nil, nil) == nil)
 
+-- Reputation bar color modes.
+local colorDb = {reputationColorMode = "bogus", reputationColor = {2, "x"}, barColor = {0.1, 0.2, 0.3}}
+addon.NormalizeReputationColor(colorDb)
+assert(colorDb.reputationColorMode == "standing", "Unknown mode falls back to standing color")
+assert(colorDb.reputationColor[1] == 1 and colorDb.reputationColor[2] == 0.6 and colorDb.reputationColor[3] == 0.1)
+FACTION_BAR_COLORS = {[2] = {r = 0.8, g = 0.3, b = 0.22}}
+local hostile = addon.ReputationBarColor(colorDb, {reaction = 2})
+assert(hostile[1] == 0.8 and hostile[3] == 0.22, "Standing mode uses Blizzard reaction colors")
+assert(addon.ReputationBarColor(colorDb, {reaction = 9}) == addon.REPUTATION_COLOR_DEFAULT,
+    "Unknown reaction uses the default color")
+assert(addon.ReputationBarColor(colorDb, nil) == addon.REPUTATION_COLOR_DEFAULT)
+colorDb.reputationColorMode = "xp"
+assert(addon.ReputationBarColor(colorDb, {reaction = 2}) == colorDb.barColor)
+colorDb.reputationColorMode = "custom"
+assert(addon.ReputationBarColor(colorDb, {reaction = 2}) == colorDb.reputationColor)
+FACTION_BAR_COLORS = nil
+GetWatchedFactionInfo = function() return "Orgrimmar", 7, 21000, 42000, 30000 end
+assert(addon.ReadReputation().reaction == 7, "Classic standing is the reaction")
+GetWatchedFactionInfo = nil
+
 -- Restoring a captured font puts back size and flags too.
 local restored = {}
 function restored:SetFont(...) self.font = {...} end
@@ -87,7 +107,19 @@ function methods:SetScript(event, callback) if event == "OnEvent" then handler =
 for _, name in ipairs({"SetPoint", "SetAllPoints", "SetFrameLevel", "EnableMouse",
     "SetColorTexture", "SetStatusBarTexture", "SetShadowColor", "SetShadowOffset",
     "SetWidth", "SetJustifyH"}) do methods[name] = function() end end
-CreateFrame = function() return Widget({shown = false}) end
+local statusBars = {}
+CreateFrame = function(kind)
+    local frame = Widget({shown = false})
+    if kind == "StatusBar" then statusBars[#statusBars + 1] = frame end
+    return frame
+end
+local function BarColored(r, g, b)
+    for _, fill in ipairs(statusBars) do
+        local c = fill.color
+        if c and c[1] == r and c[2] == g and c[3] == b and c[4] == 1 then return true end
+    end
+    return false
+end
 hooksecurefunc = function(object, method, callback)
     local original = assert(object[method])
     object[method] = function(...) original(...); callback(...) end
@@ -152,6 +184,19 @@ assert(artwork.alpha == 0, "Inactive XP replacement does not un-hide shared artw
 artwork:SetAlpha(0.7)
 assert(artwork.alpha == 0, "Native alpha refreshes stay suppressed")
 
+-- Reputation colors: standing by default, then the XP color, then a custom one.
+FACTION_BAR_COLORS = {[4] = {r = 0.9, g = 0.7, b = 0}}
+handler(nil, "UPDATE_FACTION")
+assert(EverXPDB.reputationColorMode == "standing" and BarColored(0.9, 0.7, 0),
+    "Reputation replacement uses the standing color")
+EverXPDB.reputationColorMode = "xp"
+handler(nil, "UPDATE_FACTION")
+local xpColor = EverXPDB.barColor
+assert(BarColored(xpColor[1], xpColor[2], xpColor[3]), "Same as XP bar")
+EverXPDB.reputationColorMode, EverXPDB.reputationColor = "custom", {0.1, 0.4, 0.9}
+handler(nil, "UPDATE_FACTION")
+assert(BarColored(0.1, 0.4, 0.9), "Custom reputation color")
+
 -- Off again: everything goes back to Blizzard.
 EverXPDB.reputation = false
 SlashCmdList.EVERXP("status")
@@ -168,4 +213,8 @@ xpBar.shown, repBar.shown = true, false
 xpBar.scripts.OnShow()
 repBar.scripts.OnHide()
 assert(artwork.alpha == 0 and xpBar.alpha == 0, "XP replacement owns the shared artwork")
+local resetDb = {reputationColorMode = "custom", reputationColor = {1, 1, 1}}
+addon.ResetBarStyle(resetDb)
+assert(resetDb.reputationColorMode == "standing" and resetDb.reputationColor[2] == 0.6,
+    "Bar reset includes the reputation color")
 io.write("EverXP reputation tests passed.\n")

@@ -20,6 +20,10 @@ end
 function addon.ResetBarStyle(db)
     db.barColor, db.replacementHeight, db.tall = nil, nil, false
     addon.NormalizeColor(db)
+    if addon.NormalizeReputationColor then
+        db.reputationColorMode, db.reputationColor = nil, nil
+        addon.NormalizeReputationColor(db)
+    end
 end
 
 -- Suppress visual regions, leaving Blizzard's layout and visibility logic running.
@@ -133,6 +137,7 @@ function addon.UpdateReplacement(binding, settings)
     frame:SetShown(binding.replacementActive)
     if not binding.replacementActive then return end
     local color = settings.barColor
+    if reputation and addon.ReputationBarColor then color = addon.ReputationBarColor(settings, data) end
     frame.fill:SetStatusBarColor(color[1], color[2], color[3], 1)
     frame.fill:SetMinMaxValues(0, data.maximum)
     frame.fill:SetValue(data.current)

@@ -13,5 +13,5 @@ read_globals = {
     "COMBATLOG_XPGAIN_FIRSTPERSON", "LibStub", "MenuUtil", "UIDropDownMenu_Initialize",
     "UIDropDownMenu_AddButton", "UIDropDownMenu_CreateInfo", "UIDropDownMenu_SetWidth",
     "UIDropDownMenu_SetText", "C_Reputation", "GetWatchedFactionInfo", "ReputationWatchBar",
-    "ReputationWatchStatusBarText",
+    "ReputationWatchStatusBarText", "FACTION_BAR_COLORS",
 }
