@@ -1,5 +1,85 @@
 # Development history
 
+## 2026-11-29: Release 0.5.0 publication
+
+- Pushed `master` (`bfcc65c`, which also carried the unpushed 0.4.0
+  publication record `ea33071`) and annotated tag `v0.5.0` on request. Both
+  workflow runs passed: checks (luacheck 0 warnings, five suites, TOC files)
+  and the release job.
+- GitHub Release v0.5.0 is published with `EverXP-v0.5.0-forever.zip`;
+  downloaded and verified: one `EverXP` folder, TOC 0.5.0, all 22 tagged
+  files present with matching content and no extras. Local archive:
+  `dist/EverXP-0.5.0.zip`, built from the tag and verified (CRLF text from
+  `core.autocrlf`, content identical).
+- CurseForge upload was skipped by the workflow (no `X-Curse-Project-ID` or
+  `CF_API_TOKEN`). Upload manually with `release/UPLOAD-GUIDE.md` if wanted.
+
+## 2026-11-29: 0.5.0 release preparation
+
+- The user accepted the in-game results and asked to release a new version.
+  Version 0.5.0 (minor: new features).
+- Runtime matches accepted build `f0ca126`; the release commit changes only
+  the TOC version and notes, the changelog, READMEs, and `release/` files.
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+- Tagged `v0.5.0` and built `dist/EverXP-0.5.0.zip` from the tag.
+- Not published: the tag is not pushed and nothing is uploaded.
+
+## 2026-11-29: Settings layout scrolls
+
+- In game, the user reported settings going off screen after the reputation
+  color row was added. The controls now sit in a scroll frame
+  (`UIPanelScrollFrameTemplate`) in both the options panel and the standalone
+  window (now 460 x 560). Mouse wheel scrolls. Without the template, the old
+  fixed layout is used.
+- Local: `scripts/check.ps1` passed.
+- In game (2026-11-29, through the junction): user reported "it works".
+  Accepted.
+
+## 2026-11-29: Reputation replacement color options
+
+- New **Reputation replacement color** dropdown: Standing color (default, from
+  `FACTION_BAR_COLORS` by watched-faction reaction), Same as XP bar, or Custom
+  color with its own picker. Bar reset also resets it.
+- The added row pushed settings off screen in game; fixed by the scrolling
+  layout above.
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+  In game (2026-11-29): user reported "it works". Accepted.
+- No version change (TOC stays 0.4.0).
+
+## 2026-11-29: Client junction set up
+
+- Replaced the copied client folder (the released 0.4.0 runtime; Lua and fonts
+  matched tag `v0.4.0`, and nine text files differed, likely line endings only)
+  with a junction to `EverXP/`. The client was running during the switch, at
+  the user's request.
+- Backup: `C:/Users/colby/OneDrive/Documents/ChatGPT/addon-deployment-backups/EverXP-before-junction-ea33071-bf3462c9-59a3-4f6c-adc5-6cf548c7e98d`
+  (21 files, all SHA-256 hashes match the original). All 22 files read through
+  the junction match the source.
+- Live build: base `ea33071` plus the uncommitted reputation bar changes below.
+  Restart the client to load the new `Reputation.lua`.
+
+## 2026-11-29: Reputation bar customization (in development)
+
+- New opt-in setting **Apply these settings to the reputation bar too** applies
+  text visibility, taller bar, replacement bar (color, height), and text style
+  to the reputation bar. Reputation text mirrors Blizzard's label; the
+  replacement lets hover reach Blizzard's bar and tooltip. Turning it off
+  restores native font, height, visibility, and artwork.
+- XP and reputation replacements now share suppression of container artwork,
+  so a hidden bar in the same container cannot un-hide it.
+- Settings layout moved down 32 px below the visibility options (standalone
+  window 660 -> 692 px); check that the options canvas does not clip.
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+  New suite `tests/ever_xp_reputation_test.lua`.
+- In game (2026-11-29, through the junction): user reported "that worked";
+  individual scenarios and client build were not itemized. Accepted.
+- Committed after acceptance; no version change (TOC stays 0.4.0).
+
+## 2026-11-11: Carried forward after 0.4.0
+
+- CurseForge listing for 0.4.0 is not uploaded; configure the project ID and
+  token for automatic uploads, or upload `dist/EverXP-0.4.0.zip` manually.
+
 ## 2026-11-11: Release 0.4.0 publication
 
 - Pushed `master` (`3ee25df`) and annotated tag `v0.4.0` on request. Both
