@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - 2026-11-29
+
+- First release uploaded to CurseForge automatically. No gameplay or settings
+  changes since 0.5.0.
+
 ## 0.5.0 - 2026-11-29
 
 - Optionally apply the same customization to the reputation bar: check

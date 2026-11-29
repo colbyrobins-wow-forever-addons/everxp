@@ -87,10 +87,11 @@ to `EverXPDB` in the copy. Keep the backup. Without migration, defaults apply.
 
 ## Development and verification
 
-Release 0.5.0 contains the runtime tested in game through the client junction
-on 2026-11-29 (commit `f0ca126`: reputation bar styling, reputation colors,
-and scrolling settings). The user reported the in-game tests as accepted on
-2026-11-29; detailed scenarios and the client build were not recorded.
+Release 0.5.1 has the same runtime as 0.5.0, which was tested in game through
+the client junction on 2026-11-29 (commit `f0ca126`: reputation bar styling,
+reputation colors, and scrolling settings). 0.5.1 adds only the CurseForge
+project ID. The user reported the in-game tests as accepted on 2026-11-29;
+detailed scenarios and the client build were not recorded.
 
 Run all five `tests/*_test.lua` files from the repository root with Lua 5.1.
 Coverage includes XP formatting and updates, invalid inputs, settings, tooltips,

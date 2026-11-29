@@ -2,7 +2,7 @@
 ## Title: EverXP
 ## Notes: XP details and kills-to-level estimate on the default bar or a solid replacement, with custom bar color and height, custom text font, size, outline, and color, and optional matching reputation bar styling.
 ## Author: Colby
-## Version: 0.5.0
+## Version: 0.5.1
 ## X-Curse-Project-ID: 1750530
 ## SavedVariables: EverXPDB
 

@@ -55,7 +55,7 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
   As of 2026-11-29 it holds `master` (CI passing) and tags `v0.1.0`-`v0.5.0`.
 - The EverXP CurseForge project ID, 1750530 (provided by the user on
   2026-11-29), is in `EverXP/EverXP.toc` as `## X-Curse-Project-ID`.
-- The repository secret `CF_API_TOKEN` must be set by the user
+- The repository secret `CF_API_TOKEN` was set by the user on 2026-11-29
   (`gh secret set CF_API_TOKEN --repo colbyrobins-wow-forever-addons/everxp`).
   Check with `gh secret list`; the value is never recorded here.
 - Without both, the workflow warns and skips the CurseForge upload, while
@@ -64,15 +64,27 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2026-11-29: 0.5.1 release preparation
+
+- The user asked for a release so the CurseForge upload runs (the published
+  `v0.5.0` tag predates the project ID). Version 0.5.1 (patch: release
+  metadata only).
+- Runtime Lua is identical to accepted build `f0ca126`. Changes since 0.5.0:
+  TOC version and `## X-Curse-Project-ID: 1750530`, the changelog, the addon
+  README, `release/changelog-0.5.1.md`, and `release/UPLOAD-GUIDE.md`.
+- `CF_API_TOKEN` is set (confirmed with `gh secret list`, 2026-11-29).
+- Local: `scripts/check.ps1` passed (luacheck, 5 Lua suites, TOC check).
+- Tagged `v0.5.1` and built `dist/EverXP-0.5.1.zip` from the tag.
+- Not published: the tag is not pushed and nothing is uploaded.
+
 ### 2026-11-29: Carried forward after 0.5.0
 
 - CurseForge does not have 0.4.0 or 0.5.0: the release workflow skipped the
   upload without `## X-Curse-Project-ID` in the TOC and the `CF_API_TOKEN`
   secret. The published `v0.5.0` tag lacks the project ID, so upload
   `dist/EverXP-0.5.0.zip` manually with `release/UPLOAD-GUIDE.md` if wanted.
-- Project ID 1750530 added to the TOC (no version change; ships with the next
-  release). `CF_API_TOKEN` secret: pending, set by the user. Automatic upload
-  is unverified until the next tag's workflow run.
+- Project ID 1750530 added to the TOC; it ships in 0.5.1. `CF_API_TOKEN` is
+  set. Automatic upload is unverified until the `v0.5.1` workflow run.
 
 ## Test record template
 
