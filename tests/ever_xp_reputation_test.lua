@@ -12,6 +12,31 @@ assert(capped.current == 1 and capped.maximum == 1, "Capped standing shows a ful
 assert(addon.ReputationDetails("x", 0, 100, 150).current == 100, "Value is clamped to the standing")
 assert(addon.ReputationDetails("x", nil, 100, 5) == nil and addon.ReputationDetails("x", 0, 100, 0 / 0) == nil)
 
+-- Detailed text: progress, percent, and what is left to the next standing.
+local friendly = addon.ReputationDetails("Stormwind", 3000, 9000, 4500, 4)
+assert(friendly.remaining == 4500 and not friendly.capped)
+assert(addon.StyledReputation(friendly, true) == "Stormwind 1,500 / 6,000 • 25.0% • 4,500 to Friendly",
+    addon.StyledReputation(friendly, true))
+local colored = addon.StyledReputation(friendly)
+assert(colored:find("|cffffd36a25.0%|r", 1, true) and colored:find("|cff888888•|r", 1, true),
+    "Colors match the XP text")
+FACTION_STANDING_LABEL6 = "Respecté"
+assert(addon.StyledReputation(addon.ReputationDetails("Darnassus", 9000, 21000, 9000, 5), true)
+    == "Darnassus 0 / 12,000 • 0.0% • 12,000 to Respecté", "The client's localized standing names are used")
+FACTION_STANDING_LABEL6 = nil
+assert(addon.StyledReputation(addon.ReputationDetails("Argent Dawn", 42000, 42000, 42999, 8), true)
+    == "Argent Dawn • Exalted", "A finished standing names it instead of a target")
+assert(addon.StyledReputation(addon.ReputationDetails("Mystery", 0, 100, 40), true)
+    == "Mystery 40 / 100 • 40.0% • 60 to next standing", "Unknown standing still reads sensibly")
+assert(addon.StyledReputation(nil) == nil)
+-- Classic reports Exalted as a real 1,000-point range; it is still finished.
+local exalted = addon.ReputationDetails("Argent Dawn", 42000, 43000, 42999, 8)
+assert(exalted.capped and exalted.current == 1 and exalted.maximum == 1, "Exalted shows a full bar")
+assert(addon.StyledReputation(exalted, true) == "Argent Dawn • Exalted", "Exalted never reads as 1 to go")
+assert(addon.StyledReputation(addon.ReputationDetails(nil, 42000, 43000, 42999, 8), true) == "Exalted")
+-- Nothing to name: callers fall back instead of showing an empty string.
+assert(addon.StyledReputation(addon.ReputationDetails(nil, 0, 0, 0)) == nil, "Empty capped text falls back")
+
 -- Data sources: modern API, then classic, then the native bar.
 C_Reputation = {GetWatchedFactionData = function()
     return {name = "Ironforge", currentReactionThreshold = 0, nextReactionThreshold = 3000,
@@ -84,7 +109,18 @@ function methods:GetFrameLevel() return 1 end
 function methods:GetParent() return {} end
 function methods:GetRegions() return unpack(self.regions or {}) end
 function methods:CreateTexture() return Widget() end
-function methods:CreateFontString() return Widget() end
+local fontStrings = {}
+function methods:CreateFontString()
+    local fontString = Widget()
+    fontStrings[#fontStrings + 1] = fontString
+    return fontString
+end
+-- The replacement's text is the only font string EverXP creates here.
+local function ReplacementText()
+    for _, fontString in ipairs(fontStrings) do
+        if fontString.text then return fontString.text end
+    end
+end
 function methods:GetFont() return self.fontPath or "font", self.fontSize or 10, self.flags or "" end
 function methods:SetFont(font, size, flags) self.fontPath, self.fontSize, self.flags = font, size, flags end
 function methods:GetText() return self.text end
@@ -156,10 +192,21 @@ assert(not repText.shown, "Blizzard's hover-only reputation text keeps working")
 repText:Show()
 assert(repText.shown)
 
--- On: same text style and visibility as the XP bar.
+-- On: same text style and visibility as the XP bar, with the detailed text.
 EverXPDB.reputation, EverXPDB.textSize, EverXPDB.textFont = true, 16, "friz"
 SlashCmdList.EVERXP("mouseover")
 assert(repText.fontSize == 16 and repText.fontPath == "Fonts\\FRIZQT__.TTF")
+assert(repText.text:find("1,500 / 6,000", 1, true) and repText.text:find("4,500 to Friendly", 1, true),
+    "The reputation bar shows the detailed text")
+repText:SetText("Stormwind 1600 / 6000")
+assert(repText.text:find("to Friendly", 1, true), "Blizzard's updates are replaced with the detailed text")
+local watched = GetWatchedFactionInfo
+GetWatchedFactionInfo = function() return nil end
+SlashCmdList.EVERXP("mouseover")
+assert(repText.text == "Stormwind 1600 / 6000", "Unreadable data shows Blizzard's text, not stale detail")
+GetWatchedFactionInfo = watched
+SlashCmdList.EVERXP("mouseover")
+assert(repText.text:find("to Friendly", 1, true))
 assert(not repText.shown, "Mouseover-only hides reputation text")
 repText:Show()
 assert(not repText.shown, "Blizzard cannot override mouseover-only")
@@ -196,6 +243,7 @@ assert(BarColored(xpColor[1], xpColor[2], xpColor[3]), "Same as XP bar")
 EverXPDB.reputationColorMode, EverXPDB.reputationColor = "custom", {0.1, 0.4, 0.9}
 handler(nil, "UPDATE_FACTION")
 assert(BarColored(0.1, 0.4, 0.9), "Custom reputation color")
+assert(ReplacementText():find("4,500 to Friendly", 1, true), "Replacement shows the detailed text")
 
 -- Off again: everything goes back to Blizzard.
 EverXPDB.reputation = false
@@ -204,6 +252,7 @@ assert(artwork.alpha == 0.7 and repBar.alpha == 1, "Native artwork restored with
 assert(repText.fontPath == "font" and repText.fontSize == 10 and repText.flags == "",
     "Original reputation font restored")
 assert(repBar.height == 13, "Original reputation height restored")
+assert(repText.text == "Stormwind 1600 / 6000", "Blizzard's latest reputation text is restored")
 repText:Hide()
 assert(not repText.shown, "Visibility handed back to Blizzard")
 

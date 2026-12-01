@@ -1,17 +1,55 @@
 local _, addon = ...
 
+-- Standing names, used when the client's localized labels are missing.
+local STANDING_NAMES = {"Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted"}
+
 -- Progress within the watched faction's current standing. A capped standing
--- (no span left) shows as a full bar.
+-- (no span left, or Exalted, which Classic reports as a 1,000-point range)
+-- shows as a full bar.
 function addon.ReputationDetails(name, minimum, maximum, value, reaction)
     local IsNumber = addon.IsNumber
     if not IsNumber(minimum) or not IsNumber(maximum) or not IsNumber(value) then return nil end
     local span = math.floor(maximum - minimum)
     local current = math.floor(value - minimum)
-    if span < 1 then span, current = 1, 1 end
+    local capped = span < 1 or (IsNumber(reaction) and reaction >= #STANDING_NAMES)
+    if capped then span, current = 1, 1 end
     current = math.max(0, math.min(current, span))
     return {name = type(name) == "string" and name or nil, current = current,
-        maximum = span, percent = current / span * 100,
+        maximum = span, remaining = span - current, percent = current / span * 100, capped = capped,
         reaction = IsNumber(reaction) and math.floor(reaction) or nil}
+end
+
+function addon.StandingName(reaction)
+    if not addon.IsNumber(reaction) then return nil end
+    local label = _G["FACTION_STANDING_LABEL" .. reaction]
+    if type(label) == "string" and label ~= "" then return label end
+    return STANDING_NAMES[reaction]
+end
+
+-- "Faction 1,500 / 6,000 • 25.0% • 4,500 to Honored", like the XP text.
+-- plain omits color codes so a single custom text color can apply.
+function addon.StyledReputation(data, plain)
+    if not data then return nil end
+    local function Color(hex, text)
+        return plain and text or "|cff" .. hex .. text .. "|r"
+    end
+    local separator = " " .. Color("888888", "•") .. " "
+    local name = data.name and data.name .. " " or ""
+    -- A finished standing (Exalted) has nothing left to earn.
+    if data.capped then
+        local standing = addon.StandingName(data.reaction)
+        -- Nothing to show: let callers fall back to Blizzard's text.
+        if not data.name and not standing then return nil end
+        local parts = {}
+        if data.name then parts[#parts + 1] = Color("e6e6e6", data.name) end
+        if standing then parts[#parts + 1] = Color("ffd36a", standing) end
+        return table.concat(parts, separator)
+    end
+    local nextStanding = data.reaction and addon.StandingName(data.reaction + 1)
+    local target = nextStanding and "to " .. nextStanding or "to next standing"
+    return Color("e6e6e6", name .. addon.GroupDigits(data.current) .. " / " .. addon.GroupDigits(data.maximum))
+        .. separator .. Color("ffd36a", string.format("%.1f%%", data.percent))
+        .. separator .. Color("e6e6e6", addon.GroupDigits(data.remaining) .. " " .. target)
 end
 
 -- How the reputation replacement is colored. "standing" follows Blizzard's
@@ -76,7 +114,8 @@ function addon.ReadReputation(binding)
     return binding and binding.bar and NativeValues(binding.bar) or nil
 end
 
--- Mirror Blizzard's reputation text so friendship and renown wording is kept.
+-- Fallback when StyledReputation has nothing to show: Blizzard's own text, or
+-- plain progress built from data.
 function addon.ReputationText(label, data, plain)
     local text = label and label.GetText and label:GetText()
     if (issecretvalue and issecretvalue(text)) or type(text) ~= "string" or text == "" then

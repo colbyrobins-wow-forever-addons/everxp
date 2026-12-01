@@ -28,13 +28,16 @@ local function StyleAll()
     for _, binding in pairs(bindings) do StyleBinding(binding) end
 end
 
--- Reputation keeps Blizzard's text; EverXP only controls its visibility while
--- the reputation option is on, then hands visibility back.
+-- While the reputation option is on, EverXP writes the detailed reputation text
+-- and controls its visibility; turning it off hands both back to Blizzard.
 local function UpdateReputation(binding)
     local label, settings = binding.label, Settings()
     binding.updating = true
     if settings.reputation then
         binding.managed = true
+        local styled = addon.StyledReputation(addon.ReadReputation(binding), settings.customTextColor)
+        -- Without readable data, show Blizzard's own latest text.
+        label:SetText(styled or binding.nativeText or "")
         local text = label.GetText and label:GetText()
         if text and text ~= "" and binding.bar:IsShown()
             and (not settings.mouseoverOnly or binding.hovered) then
@@ -42,6 +45,7 @@ local function UpdateReputation(binding)
         else label:Hide() end
     elseif binding.managed then
         binding.managed = false
+        if binding.nativeText ~= nil then label:SetText(binding.nativeText) end
         if binding.nativeShown then label:Show() else label:Hide() end
     end
     binding.updating = false
@@ -95,6 +99,13 @@ local function AttachBar(bar, label, container, kind)
                 end
             end
         end
+        -- Remember Blizzard's latest text too; these run before Refresh rewrites it.
+        binding.nativeText = label.GetText and label:GetText()
+        local function TrackText(self)
+            if not binding.updating then binding.nativeText = self:GetText() end
+        end
+        hooksecurefunc(label, "SetText", TrackText)
+        hooksecurefunc(label, "SetFormattedText", TrackText)
         hooksecurefunc(label, "Show", Track(true))
         hooksecurefunc(label, "Hide", Track(false))
         if label.SetShown then hooksecurefunc(label, "SetShown", Track(nil)) end

@@ -16,7 +16,8 @@ with your own color and height. Works on any class with no addon dependencies.
 - Hover for current XP, level progress, remaining XP, and rested bonus details.
 - After a kill, see an estimate of kills to the next level based on that kill's XP.
 - Customize the XP text font, size, outline, and color on either bar.
-- Optionally give the reputation bar the same look, with its replacement in
+- Optionally give the reputation bar the same look and detailed text (progress,
+  percentage, and reputation to the next standing), with its replacement in
   standing colors, the XP bar color, or a custom color.
 - Save preferences automatically between sessions.
 
@@ -39,9 +40,11 @@ restores its color and heights but keeps your default/replacement choice.
 
 Check **Apply these settings to the reputation bar too** to give the reputation
 bar the same text visibility, taller bar, replacement bar (color and height),
-and text font, size, outline, and color. Its text keeps Blizzard's reputation
-wording and tooltip. It is off by default; turning it off restores Blizzard's
-reputation bar.
+and text font, size, outline, and color. Its text becomes
+`Faction 1,500 / 6,000 • 25.0% • 4,500 to Friendly`, in the same colors as the
+XP text; at Exalted it shows `Faction • Exalted`.
+It is off by default; turning it off restores Blizzard's reputation bar and
+text.
 Its replacement bar color follows **Reputation replacement color**: **Standing
 color** (the default, Blizzard's colors from hostile to exalted), **Same as XP
 bar**, or **Custom color** chosen with **Choose rep color**.

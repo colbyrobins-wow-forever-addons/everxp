@@ -70,7 +70,8 @@ function addon.UnstyleXP(binding)
     binding.styled = false
 end
 
--- Reputation bars track hover for text visibility but keep Blizzard's tooltip.
+-- Reputation bars track hover for text visibility only; Blizzard's reputation
+-- bar has no tooltip, and EverXP does not add one.
 function addon.HookXPHover(binding, refresh)
     local xp = binding.kind ~= "reputation"
     local function Enter(target)

@@ -59,7 +59,7 @@ local function CreateReplacement(binding)
     frame:SetPoint("BOTTOMLEFT", native, "BOTTOMLEFT")
     frame:SetPoint("BOTTOMRIGHT", native, "BOTTOMRIGHT")
     frame:SetFrameLevel(native:GetFrameLevel() + 5)
-    -- The reputation replacement lets hover reach Blizzard's bar and tooltip.
+    -- The reputation replacement lets hover reach Blizzard's bar, which shows its text.
     local reputation = binding.kind == "reputation"
     frame:EnableMouse(not reputation)
     local background = frame:CreateTexture(nil, "BACKGROUND")
@@ -147,7 +147,8 @@ function addon.UpdateReplacement(binding, settings)
     addon.ApplyTextStyle(frame.text, settings, frame.textBase)
     local hover = binding.replacementHover
     if reputation then
-        frame.text:SetText(addon.ReputationText(binding.label, data, settings.customTextColor) or "")
+        frame.text:SetText(addon.StyledReputation(data, settings.customTextColor)
+            or addon.ReputationText(binding.label, data, settings.customTextColor) or "")
     else
         frame.text:SetText(addon.StyledXP(data, settings.customTextColor))
     end
