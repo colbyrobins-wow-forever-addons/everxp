@@ -13,7 +13,7 @@ See exactly where you stand on your way to the next level: current XP, percent c
 - **Detailed tooltip:** hover for current XP, level progress, XP remaining, kills to level, and rested bonus.
 - **Text styling:** choose the XP text font, size (8 to 24 pt), outline, and an optional custom color. Includes six bundled fonts (Bebas Neue, Fjalla One, Russo One, Bangers, MedievalSharp, Press Start 2P), the game's own fonts, and fonts from SharedMedia-style addons when installed.
 - **Reset to default:** one click restores the bar or text appearance defaults.
-- **Matching reputation bar:** optionally apply the same text, height, and replacement bar to the reputation bar, colored by standing, matching the XP bar, or in a custom color. Off by default.
+- **Matching reputation bar:** optionally apply the same text style, height, and replacement bar to the reputation bar, colored by standing, matching the XP bar, or in a custom color. Its text shows progress, percent, and reputation to the next standing: `Stormwind 1,500 / 6,000 • 25.0% • 4,500 to Friendly`. Off by default.
 - **Text on mouseover:** keep the XP text always visible, or show it only when you hover.
 - **Combat-safe:** bar mode and height changes made in combat apply when combat ends.
 - **Saved preferences:** settings persist between sessions.

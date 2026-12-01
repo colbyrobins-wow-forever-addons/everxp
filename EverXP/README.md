@@ -24,8 +24,9 @@ with your own color and height. Works on any class with no addon dependencies.
 ## Settings and commands
 
 Open **Esc > Options > AddOns > EverXP**, or type `/everxp`.
-Blizzard's default bar is selected initially. Select **Use a solid replacement
-bar** to enable the replacement, then use **Choose replacement color** and
+**XP text visibility** offers **Always show** or **On mouseover**.
+Blizzard's default bar is selected initially. Under **Bar style**, select
+**Replacement** to enable the replacement, then use **Choose replacement color** and
 **Replacement bar height** to customize it. The height grows upward from the
 bar's bottom edge. **Use a taller default XP bar** controls Blizzard's bar.
 
@@ -90,11 +91,10 @@ to `EverXPDB` in the copy. Keep the backup. Without migration, defaults apply.
 
 ## Development and verification
 
-Release 0.5.1 has the same runtime as 0.5.0, which was tested in game through
-the client junction on 2026-11-29 (commit `f0ca126`: reputation bar styling,
-reputation colors, and scrolling settings). 0.5.1 adds only the CurseForge
-project ID. The user reported the in-game tests as accepted on 2026-11-29;
-detailed scenarios and the client build were not recorded.
+Release 0.6.0 was tested in game through the client junction on 2026-11-30
+(detailed reputation text and the one-row settings). The user reported the
+in-game tests as accepted on 2026-11-30; detailed scenarios and the client
+build were not recorded.
 
 Run all five `tests/*_test.lua` files from the repository root with Lua 5.1.
 Coverage includes XP formatting and updates, invalid inputs, settings, tooltips,
