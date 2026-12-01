@@ -64,51 +64,12 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
-### 2026-11-30: 0.6.0 release preparation
+### 2026-11-30: Carried forward after 0.6.0
 
-- The user reported in-game testing of both entries below as passing on
-  2026-11-30 ("everything checks out") and asked to commit and release.
-  Scenarios and client build were not recorded.
-- Version 0.6.0 (minor: new reputation text and settings layout). Runtime
-  matches the accepted build (`87067a6`, `4eea06a`); this commit changes only
-  release metadata and documentation. `scripts/check.ps1` passes.
-- Tag `v0.6.0` created locally, not pushed. Publication pending.
-
-### 2026-11-30: One-row pick-one settings
-
-- Committed as `4eea06a`.
-
-- The settings menu's pick-one settings are single rows of checkboxes:
-  `XP text visibility: [x] Always show [ ] On mouseover` and
-  `Bar style: [x] Blizzard default [ ] Replacement`. Exactly one stays
-  checked. (Radio buttons were tried and dropped in favor of checkboxes.)
-  The controls below moved up 104 px (content height 700 -> 600).
-  Accepted in game on 2026-11-30.
-
-### 2026-11-30: Detailed reputation text
-
-- With **Apply these settings to the reputation bar too** on, the reputation
-  text (native bar and replacement) reads
-  `Faction cur / max • x.x% • N to <next standing>`, colored like the XP text
-  (plain with a custom text color). Standing names come from the client's
-  `FACTION_STANDING_LABEL<n>` globals, with English fallbacks. A capped
-  standing (no range left, or Exalted even when the client reports a
-  1,000-point range) shows `Faction • Exalted`.
-- Kept lean for Forever's vanilla-era content: friendship and renown factions
-  do not exist there, so detection for them was written and then removed.
-  Every standing is assumed to be on the Hated-to-Exalted ladder.
-- Blizzard's latest text is remembered and restored when the option is turned
-  off.
-- Confirmed in game: Blizzard's reputation bar has no tooltip. EverXP does not
-  add one; hover only controls text visibility.
-- Committed as `87067a6`. Accepted in game on 2026-11-30.
-
-### 2026-11-29: Carried forward after 0.5.1
-
-- CurseForge has 0.5.1 (automatic upload). 0.4.0 and 0.5.0 were never uploaded
-  there; 0.5.1 has the same runtime as 0.5.0, so no manual upload is needed.
-- Check the CurseForge listing after moderation: description, logo, and
-  license remain manual fields (`release/UPLOAD-GUIDE.md`).
+- CurseForge has 0.6.0 (automatic upload). Check the listing after
+  moderation; description, logo, and license remain manual fields
+  (`release/UPLOAD-GUIDE.md`). Paste the updated
+  `release/curseforge-description.md` (reputation text line) by hand.
 
 ## Test record template
 
