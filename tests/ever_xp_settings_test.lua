@@ -33,8 +33,9 @@ local function Widget()
 end
 function methods:CreateFontString() return Widget() end
 function methods:CreateTexture() return Widget() end
-CreateFrame = function()
+CreateFrame = function(_, _, _, template)
     local frame = Widget()
+    frame.template = template
     frame.Text, frame.TitleText = Widget(), Widget()
     frame.Low, frame.High = Widget(), Widget()
     return frame
@@ -49,6 +50,11 @@ assert(window.TitleText.text == "EverXP", "Show the renamed addon title")
 assert(window.scroll and window.scroll.child == window.content and window.layoutOffset == 40,
     "Controls scroll inside the window when the client has a scroll frame")
 assert(window.shown and window.always.checked and not window.mouseover.checked)
+for _, key in ipairs({"always", "mouseover", "defaultBar", "replacement", "tall"}) do
+    assert(window[key].template == "UICheckButtonTemplate", "Options use checkboxes: " .. key)
+end
+assert(window.always.Text.text == "Always show" and window.mouseover.Text.text == "On mouseover"
+    and window.replacement.Text.text == "Replacement", "Pick-one rows use short option labels")
 assert(#UISpecialFrames == 1 and UISpecialFrames[1] == "EverXPSettingsWindow")
 window.mouseover.scripts.OnClick(window.mouseover)
 assert(db.mouseoverOnly and window.mouseover.checked and not window.always.checked)
