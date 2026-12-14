@@ -1,5 +1,47 @@
 # Development history
 
+## 2026-12-13: Release 0.7.0 publication
+
+- Pushed annotated tag `v0.7.0` (`9c8ddb1`) on request; `master` was not
+  pushed. The workflow run passed: checks and the release job. The
+  CurseForge skip warning did not fire.
+- CurseForge: "Uploading EverXP-v0.7.0-forever.zip (1.60.1 release) to
+  https://wow.curseforge.com/projects/1750530 ... Success!". Listing
+  moderation and public visibility not yet checked.
+- GitHub Release v0.7.0 is published with `EverXP-v0.7.0-forever.zip`;
+  downloaded and verified: one `EverXP` folder, TOC 0.7.0, all 22 tagged
+  files present with no extras, contents matching the tag apart from line
+  endings. Local archive: `dist/EverXP-0.7.0.zip`, built from the tag.
+
+## 2026-12-13: 0.7.0 release preparation
+
+- The user asked on 2026-12-13 to commit the rested XP work and make a new
+  release. That is release authorization, not in-game confirmation: no
+  in-game test was reported, and the entry below's checklist is still
+  unverified in game.
+- Version 0.7.0 (minor: new setting). Runtime matches commit `19325cf`; this
+  commit changes only release metadata and documentation. `scripts/check.ps1`
+  passes.
+- Tag `v0.7.0` created locally, not pushed. Publication pending. Paste the
+  updated `release/curseforge-description.md` (rested text line) by hand.
+
+## 2026-12-02: Rested XP percentage in bar text
+
+- XP text shows rested XP as a percentage of the level's required XP
+  (`62.5% • 20.0% rested • 7,500 to level 22`), on both bar modes; hidden at zero. Committed as `19325cf`.
+- **Show rested XP percentage in XP text** turns it on (saved, off by default);
+  the rested fill and tooltip are unaffected.
+- `scripts/check.ps1` passed (luacheck, five Lua suites, TOC). In-game acceptance pending. No version change.
+  Check: the setting on both bar modes and after `/reload`, its row spacing, text while rested, as it drains and runs out, both bar modes, custom
+  text color, and that the longer text fits with the kill estimate.
+
+## 2026-11-30: Carried forward after 0.6.0
+
+- CurseForge has 0.6.0 (automatic upload). Check the listing after
+  moderation; description, logo, and license remain manual fields
+  (`release/UPLOAD-GUIDE.md`). Paste the updated
+  `release/curseforge-description.md` (reputation text line) by hand.
+
 ## 2026-11-30: Release 0.6.0 publication
 
 - Pushed `master` (`cf3225b`) and annotated tag `v0.6.0` on request. Both
