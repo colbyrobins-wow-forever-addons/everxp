@@ -14,6 +14,8 @@ warns and skips that upload. Both are configured as of 2026-11-29 (project ID
 1750530), starting with 0.5.1. See `../DEVELOPMENT.md`.
 
 Tag pushes are publication, so never push a tag during release preparation.
+When publishing, push `master` before the tag and again after the publication
+record, so every released version is on `master`.
 The local ZIP below is for manual upload only if the automated upload fails. Project
 fields, description, and logo still need manual updates.
 

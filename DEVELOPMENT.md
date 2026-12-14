@@ -37,13 +37,17 @@ After in-game acceptance and a request to prepare a release:
 3. Commit release changes and tag that commit `v<version>`. Prepare
    `dist/EverXP-<version>.zip` with `git archive`, containing only `EverXP/`.
    Keep archives ignored. Preparing a release does not authorize pushing a tag.
-4. Publish only when requested. Push one version tag by name. Tag pushes run
+4. Publish only when requested. Push `master` first (`git push origin master`)
+   so the release commit is on GitHub's branch, then push one version tag by
+   name (`git push origin v<version>`). Tag pushes run
    `.github/workflows/ci-release.yml`: checks must pass, the tag must match the
    TOC version, and `release/changelog-<version>.md` must exist. The packager
    creates the GitHub Release and `EverXP-v<version>-forever.zip`, and uploads
    to CurseForge when its configuration is present.
 5. Record publication separately. After publication, move completed entries
-   unchanged into `docs/development-history.md` and carry pending items forward.
+   unchanged into `docs/development-history.md`, carry pending items forward,
+   commit the record, and push `master` again. Released versions must always
+   live on `master` on GitHub, never only under a tag.
 
 Branch pushes and pull requests targeting `master` run checks without publishing.
 The local archive keeps its existing name; the automated archive uses the

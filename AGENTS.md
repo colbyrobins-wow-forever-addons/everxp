@@ -20,5 +20,8 @@
 - Keep changes surgical, preserve existing patterns, and do not log secrets.
 - Pushing a `v*` tag publishes through `.github/workflows/ci-release.yml`.
   Push only the requested tag after explicit publication authorization.
+- Publishing always pushes `master` too: push `master`, then the tag, then
+  push `master` again with the publication record. Released versions must
+  live on `master` on GitHub.
 - Keep current work in `DEVELOPMENT.md` and completed release records in
   `docs/development-history.md`.
