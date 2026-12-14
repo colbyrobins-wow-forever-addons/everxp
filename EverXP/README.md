@@ -7,6 +7,7 @@ with your own color and height. Works on any class with no addon dependencies.
 ## Features
 
 - Show current/required XP, percentage complete, and XP to the next level.
+- Optionally show rested XP in the bar text as a percentage of the level.
 - Keep XP text always visible or show it only on mouseover.
 - Choose Blizzard's default bar or a continuous replacement without segment lines.
 - Pick the replacement color using the color picker, with live preview and Cancel.
@@ -29,6 +30,9 @@ Blizzard's default bar is selected initially. Under **Bar style**, select
 **Replacement** to enable the replacement, then use **Choose replacement color** and
 **Replacement bar height** to customize it. The height grows upward from the
 bar's bottom edge. **Use a taller default XP bar** controls Blizzard's bar.
+
+**Show rested XP percentage in XP text** (off by default) adds your rested XP to
+the bar text when you have any. The rested preview and tooltip are unaffected.
 
 Under **XP text appearance**, pick a **Font** and **Outline** from their
 dropdown menus, and drag **Text size**. The font list includes six bundled

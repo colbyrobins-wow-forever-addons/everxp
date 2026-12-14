@@ -43,6 +43,20 @@ assert(addon.StyledXP(addon.XPDetails(300, 400, 21, 0, 120)):find("~1 kill|r", 1
 assert(addon.StyledXP(addon.XPDetails(100, 400, 21, 0, 120)):find("~3 kills|r", 1, true))
 assert(not addon.StyledXP(addon.XPDetails(100, 400, 21, 0)):find("kill", 1, true))
 
+local function Plain(rested)
+    return addon.StyledXP(addon.XPDetails(12500, 20000, 21, rested), true)
+end
+assert(Plain(4000) == "12,500 / 20,000 XP • 62.5% • 20.0% rested • 7,500 to level 22",
+    "Rested XP shows as a percentage of the level")
+assert(Plain(30000):find("150.0% rested", 1, true), "Rested beyond the level is not clamped")
+assert(addon.StyledXP(addon.XPDetails(0, 400, 21, 100)):find("|cff66bfff25.0% rested|r", 1, true))
+for _, rested in ipairs({0, -5, secret, 0 / 0, math.huge}) do
+    assert(not Plain(rested):find("rested", 1, true), "No rested text without rested XP")
+end
+assert(not Plain(nil):find("rested", 1, true))
+assert(addon.StyledXP(addon.XPDetails(12500, 20000, 21, 4000), true, true)
+    == "12,500 / 20,000 XP • 62.5% • 7,500 to level 22", "Rested text can be turned off")
+
 local function RunScenario(late, combat, globalLabel, modern)
     local current, maximum = 12500, 20000
     addon.lastKillXP = nil
@@ -51,7 +65,7 @@ local function RunScenario(late, combat, globalLabel, modern)
     UnitLevel = function() return level end
     GetXPExhaustion = function() return rested end
     local function Expected(value, cap)
-        return addon.StyledXP(addon.XPDetails(value, cap, level, rested))
+        return addon.StyledXP(addon.XPDetails(value, cap, level, rested), false, not EverXPDB.showRested)
     end
     local handler, hooks, messages = nil, 0, 0
     local text = {shown = false}
@@ -153,6 +167,12 @@ local function RunScenario(late, combat, globalLabel, modern)
     assert(text.value:find("12,500 / 20,000 XP", 1, true), "Full XP totals appear without hover")
     handler(nil, "ADDON_LOADED")
     assert(hooks == 5, "Repeated addon loads do not duplicate hooks")
+    assert(EverXPDB.showRested == false and not text.value:find("rested", 1, true),
+        "Rested text is off by default")
+    EverXPDB.showRested = true
+    handler(nil, "ADDON_LOADED")
+    assert(EverXPDB.showRested == true and text.value:find("20.0% rested", 1, true),
+        "Saved rested preference survives normalization")
     bar:UpdateStatusBarTextures()
     assert(fill.texture == "segmented", "Native fill texture and colors are preserved")
     assert(bar.ExhaustionLevelFillBar.texture == "segmented-rested")
@@ -223,6 +243,7 @@ local function RunScenario(late, combat, globalLabel, modern)
     rested = 0
     handler(nil, "UPDATE_EXHAUSTION")
     assert(GameTooltip.lines[4][2] == "0", "Hovered tooltip updates rested amount")
+    assert(not text.value:find("rested", 1, true), "Bar text drops rested when it runs out")
     GameTooltip:SetOwner({})
     GameTooltip:SetText("Other tooltip")
     handler(nil, "PLAYER_XP_UPDATE", "player")

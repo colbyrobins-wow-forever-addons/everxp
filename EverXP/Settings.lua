@@ -149,7 +149,9 @@ local function BuildControls(window, top)
     Text("XP text visibility:", -48, "GameFontNormal")
     window.always = Choice("Always show", 152, -48, function(db) db.mouseoverOnly = false end)
     window.mouseover = Choice("On mouseover", 262, -48, function(db) db.mouseoverOnly = true end)
-    window.reputation = Check("Apply these settings to the reputation bar too", -70,
+    window.showRested = Check("Show rested XP percentage in XP text", -66,
+        function(db, checked) db.showRested = checked end)
+    window.reputation = Check("Apply these settings to the reputation bar too", -90,
         function(db, checked) db.reputation = checked end)
     Text("Bar appearance", -122, "GameFontNormal")
     window.resetBar = Reset(-122, addon.ResetBarStyle)
@@ -248,6 +250,7 @@ local function BuildControls(window, top)
         self.textColor:SetEnabled(db.customTextColor == true and ColorPickerFrame ~= nil)
         self.always:SetChecked(not db.mouseoverOnly)
         self.mouseover:SetChecked(db.mouseoverOnly)
+        self.showRested:SetChecked(db.showRested == true)
         self.reputation:SetChecked(db.reputation == true)
         self.tall:SetChecked(db.tall)
         self.defaultBar:SetChecked(not db.replacement)

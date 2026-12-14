@@ -150,7 +150,7 @@ function addon.UpdateReplacement(binding, settings)
         frame.text:SetText(addon.StyledReputation(data, settings.customTextColor)
             or addon.ReputationText(binding.label, data, settings.customTextColor) or "")
     else
-        frame.text:SetText(addon.StyledXP(data, settings.customTextColor))
+        frame.text:SetText(addon.StyledXP(data, settings.customTextColor, not settings.showRested))
     end
     local hovered
     if hover then hovered = hover.hovered else hovered = binding.hovered end

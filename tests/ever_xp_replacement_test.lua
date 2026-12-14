@@ -70,6 +70,14 @@ assert(not frame.text.text:find("|c", 1, true), "Custom color uses plain text")
 db.textFont, db.textSize, db.textOutline, db.customTextColor = "default", 12, "OUTLINE", false
 binding.bar:SetAlpha(0.6)
 assert(binding.bar.alpha == 0, "Native refresh cannot restore the original visual")
+data.restedPercent = 50
+addon.UpdateReplacement(binding, db)
+assert(not frame.text.text:find("rested", 1, true), "Replacement omits rested text by default")
+local restedFill = frame.rested.value
+db.showRested = true
+addon.UpdateReplacement(binding, db)
+assert(frame.text.text:find("50.0% rested", 1, true) and frame.rested.value == restedFill,
+    "Rested text setting changes only the text")
 db.mouseoverOnly = true
 addon.UpdateReplacement(binding, db)
 assert(not frame.text.shown)

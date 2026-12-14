@@ -43,6 +43,7 @@ function addon.XPDetails(current, maximum, level, rested, killXP)
         percent = current / maximum * 100,
         nextLevel = IsNumber(level) and level > 0 and math.floor(level) + 1 or nil,
         rested = IsNumber(rested) and math.max(0, math.floor(rested)) or nil,
+        restedPercent = IsNumber(rested) and math.max(0, math.floor(rested)) / maximum * 100 or nil,
         killXP = hasKill and math.floor(killXP) or nil,
         kills = hasKill and remaining > 0 and math.ceil(remaining / math.floor(killXP)) or nil}
 end
@@ -52,7 +53,8 @@ function addon.KillsText(kills)
 end
 
 -- plain omits color codes so a single custom text color can apply.
-function addon.StyledXP(data, plain)
+-- hideRested omits the rested percentage.
+function addon.StyledXP(data, plain, hideRested)
     if not data then return nil end
     local function Color(hex, text)
         return plain and text or "|cff" .. hex .. text .. "|r"
@@ -61,9 +63,11 @@ function addon.StyledXP(data, plain)
     local progress = Color("ffd36a", string.format("%.1f%%", data.percent))
     local remaining = Color("e6e6e6", GroupDigits(data.remaining) .. " " .. target)
     local separator = " " .. Color("888888", "•") .. " "
+    local rested = not hideRested and data.restedPercent and data.restedPercent > 0
+        and separator .. Color("66bfff", string.format("%.1f%% rested", data.restedPercent)) or ""
     local kills = data.kills and separator .. Color("ff9966", "~" .. addon.KillsText(data.kills)) or ""
     return Color("e6e6e6", GroupDigits(data.current) .. " / "
-        .. GroupDigits(data.maximum) .. " XP") .. separator .. progress .. separator .. remaining .. kills
+        .. GroupDigits(data.maximum) .. " XP") .. separator .. progress .. rested .. separator .. remaining .. kills
 end
 
 function addon.FormatXP(current, maximum)

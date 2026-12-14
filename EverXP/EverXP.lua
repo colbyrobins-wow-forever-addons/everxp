@@ -8,6 +8,7 @@ local function Settings()
     EverXPDB.mode = nil -- Retire the previous compact/full preference.
     EverXPDB.tall = EverXPDB.tall == true
     EverXPDB.mouseoverOnly = EverXPDB.mouseoverOnly == true
+    EverXPDB.showRested = EverXPDB.showRested == true
     EverXPDB.replacement = EverXPDB.replacement == true
     EverXPDB.reputation = EverXPDB.reputation == true
     addon.NormalizeColor(EverXPDB)
@@ -56,7 +57,7 @@ local function UpdateBinding(binding)
     addon.UpdateReplacement(binding, Settings())
     if binding.kind == "reputation" then return UpdateReputation(binding) end
     local bar, label = binding.bar, binding.label
-    local text = addon.StyledXP(addon.ReadXP(), Settings().customTextColor)
+    local text = addon.StyledXP(addon.ReadXP(), Settings().customTextColor, not Settings().showRested)
     binding.updating = true
     -- Hidden/zero-XP bars must not leave floating text.
     label:SetText(text or "")

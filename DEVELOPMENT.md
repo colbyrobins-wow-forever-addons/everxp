@@ -64,6 +64,16 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2026-12-02: Rested XP percentage in bar text
+
+- XP text shows rested XP as a percentage of the level's required XP
+  (`62.5% • 20.0% rested • 7,500 to level 22`), on both bar modes; hidden at zero.
+- **Show rested XP percentage in XP text** turns it on (saved, off by default);
+  the rested fill and tooltip are unaffected.
+- `scripts/check.ps1` passed (luacheck, five Lua suites, TOC). In-game acceptance pending. No version change.
+  Check: the setting on both bar modes and after `/reload`, its row spacing, text while rested, as it drains and runs out, both bar modes, custom
+  text color, and that the longer text fits with the kill estimate.
+
 ### 2026-11-30: Carried forward after 0.6.0
 
 - CurseForge has 0.6.0 (automatic upload). Check the listing after

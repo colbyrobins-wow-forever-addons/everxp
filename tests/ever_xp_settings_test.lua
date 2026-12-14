@@ -71,6 +71,11 @@ combat = false
 window.scripts.OnEvent(window)
 assert(window.notice.text:find("immediately", 1, true))
 assert(applied == 4, "Each click applies preferences once")
+assert(not window.showRested.checked, "Rested text is off by default")
+window.showRested.checked = true
+window.showRested.scripts.OnClick(window.showRested)
+assert(db.showRested == true and window.showRested.checked and applied == 5, "Rested option saves and applies")
+applied = 4
 assert(not window.reputation.checked, "Reputation styling is off by default")
 window.reputation.checked = true
 window.reputation.scripts.OnClick(window.reputation)
