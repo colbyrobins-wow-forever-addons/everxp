@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 - 2026-12-13
 
 - Check **Show rested XP percentage in XP text** to add rested XP to the bar text
   as a percentage of the current level, such as `20.0% rested`. Off by default,

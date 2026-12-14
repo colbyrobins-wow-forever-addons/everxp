@@ -10,6 +10,7 @@ See exactly where you stand on your way to the next level: current XP, percent c
 - **Your color:** pick the replacement color with a color picker, including live preview and Cancel.
 - **Adjustable height:** 8 to 32 pixels, with a thin border so the full bar stays visible even at low XP.
 - **Rested XP preview:** rested XP shows as a lighter area in your chosen color.
+- **Rested XP in the text:** optionally add rested XP as a percentage of the level, such as `20.0% rested`. Off by default.
 - **Detailed tooltip:** hover for current XP, level progress, XP remaining, kills to level, and rested bonus.
 - **Text styling:** choose the XP text font, size (8 to 24 pt), outline, and an optional custom color. Includes six bundled fonts (Bebas Neue, Fjalla One, Russo One, Bangers, MedievalSharp, Press Start 2P), the game's own fonts, and fonts from SharedMedia-style addons when installed.
 - **Reset to default:** one click restores the bar or text appearance defaults.

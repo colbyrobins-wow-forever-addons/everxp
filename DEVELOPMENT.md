@@ -64,10 +64,22 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2026-12-13: 0.7.0 release preparation
+
+- The user asked on 2026-12-13 to commit the rested XP work and make a new
+  release. That is release authorization, not in-game confirmation: no
+  in-game test was reported, and the entry below's checklist is still
+  unverified in game.
+- Version 0.7.0 (minor: new setting). Runtime matches commit `19325cf`; this
+  commit changes only release metadata and documentation. `scripts/check.ps1`
+  passes.
+- Tag `v0.7.0` created locally, not pushed. Publication pending. Paste the
+  updated `release/curseforge-description.md` (rested text line) by hand.
+
 ### 2026-12-02: Rested XP percentage in bar text
 
 - XP text shows rested XP as a percentage of the level's required XP
-  (`62.5% • 20.0% rested • 7,500 to level 22`), on both bar modes; hidden at zero.
+  (`62.5% • 20.0% rested • 7,500 to level 22`), on both bar modes; hidden at zero. Committed as `19325cf`.
 - **Show rested XP percentage in XP text** turns it on (saved, off by default);
   the rested fill and tooltip are unaffected.
 - `scripts/check.ps1` passed (luacheck, five Lua suites, TOC). In-game acceptance pending. No version change.
