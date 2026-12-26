@@ -68,40 +68,12 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
-### 2026-12-25: 0.7.1 release preparation
+### 2026-12-25: Carried forward after 0.7.1
 
-- The user accepted the in-game results and asked to deploy the new version on
-  2026-12-25, which authorizes both preparation and publication.
-- Version 0.7.1 (patch: fixes only). Runtime matches commit `59990ce`; this
-  commit changes only release metadata and documentation. `scripts/check.ps1`
-  passes. The CurseForge description is unchanged.
-
-### 2026-12-25: Text centering and taller-bar frame (user report)
-
-- Report: with Blizzard's look, the text is slightly too high, and the taller
-  bar grows the fill but not the frame.
-- Cause, from the `forever` branch of the `Gethe/wow-ui-source` mirror: the label
-  is anchored `CENTER` with `y="1"`, and the frame artwork fills the tracking
-  container (17 px), which EverXP never resized. Blizzard also resets bar
-  heights from the container height on each layout pass.
-- Fix: center the label, and grow the container and its dividers by the same
-  amount as the shown bar. Heights still wait for combat to end. The container
-  keeps its native height in replacement mode and for an unstyled reputation bar.
-- Tested as uncommitted edits on base commit `42274d5`. No version change.
-- In-game result, 2026-12-25 (user): text is centered at the taller height but
-  still slightly high at normal height; the replacement bar's text looks right
-  at both. Follow-up: lower normal-height text another 0.5 px, to the same
-  position as the replacement's (13 px bar on the same bottom edge). User
-  accepted the retest: text and taller-bar frame look correct.
-- Accepted in game by the user on 2026-12-25 ("it looks correct"). Not reported
-  individually, so still unconfirmed: several fonts, reputation tracking with
-  its option on and off, and height changes during combat.
-
-### 2026-12-13: Carried forward after 0.7.0
-
-- 0.7.0 was published without in-game testing. The rested XP checklist in
-  `docs/development-history.md` (2026-12-02 entry) is still unverified in game.
-- CurseForge has 0.7.0 (automatic upload). Check the listing after
+- Still unverified in game: the rested XP checklist from 0.7.0 (2026-12-02
+  entry in `docs/development-history.md`), and from 0.7.1 several fonts,
+  reputation tracking with its option on and off, and height changes in combat.
+- CurseForge has 0.7.1 (automatic upload). Check the listing after
   moderation, and paste the updated `release/curseforge-description.md`
   (rested text line, plus the reputation text line from 0.6.0 if not yet done)
   by hand. Description, logo, and license remain manual fields.
