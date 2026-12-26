@@ -68,6 +68,14 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2026-12-25: 0.7.1 release preparation
+
+- The user accepted the in-game results and asked to deploy the new version on
+  2026-12-25, which authorizes both preparation and publication.
+- Version 0.7.1 (patch: fixes only). Runtime matches commit `59990ce`; this
+  commit changes only release metadata and documentation. `scripts/check.ps1`
+  passes. The CurseForge description is unchanged.
+
 ### 2026-12-25: Text centering and taller-bar frame (user report)
 
 - Report: with Blizzard's look, the text is slightly too high, and the taller

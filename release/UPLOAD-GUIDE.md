@@ -1,6 +1,6 @@
 # CurseForge upload kit
 
-Current prepared release: **0.7.0**. Follow `../DEVELOPMENT.md` for development,
+Current prepared release: **0.7.1**. Follow `../DEVELOPMENT.md` for development,
 in-game acceptance, and release preparation. Public upload is a separate step.
 
 ## Automated upload
@@ -43,12 +43,12 @@ exist in the form before submitting.
 
 ## File upload fields
 
-- File: `dist/EverXP-0.7.0.zip` in the repository.
-- Display name: **EverXP 0.7.0 — Forever**.
+- File: `dist/EverXP-0.7.1.zip` in the repository.
+- Display name: **EverXP 0.7.1 — Forever**.
 - Game version type/flavor: **Forever**.
 - Supported game version: **1.60.1** (interface 16001).
 - Release type: **Release** for normal availability in the CurseForge app. The game client being a beta does not require a Beta addon file. Choose Beta instead if you deliberately want opt-in beta distribution.
-- Changelog: paste `changelog-0.7.0.md`.
+- Changelog: paste `changelog-0.7.1.md`.
 - Dependencies / related projects: none required.
 
 If Forever or 1.60.1 is unavailable in your upload form, stop and verify the game/project selection or contact CurseForge support. Do not substitute Retail or Classic Era.
@@ -71,7 +71,7 @@ Capture actual in-game screenshots of the bar text with the `~N kills` estimate,
 ## Copy-ready upload assistant prompt
 
 ```text
-Help me open the existing CurseForge World of Warcraft addon project named EverXP and prepare its 0.7.0 update on the existing project. Use the metadata and exact copy in release/UPLOAD-GUIDE.md, release/curseforge-description.md, and release/changelog-0.7.0.md. Upload assets/everxp-logo.png as the project logo if the project has none, and dist/EverXP-0.7.0.zip as the addon file. Select Forever / 1.60.1 only, with Release as the file type. There are no required addon dependencies. Preserve the existing project license. Include the text styling, rested XP text, and reputation bar features and the bundled font license credit. Set the source link to https://github.com/colbyrobins-wow-forever-addons/everxp and the issues link to https://github.com/colbyrobins-wow-forever-addons/everxp/issues. Do not claim compatibility with Retail or Classic Era. Prepare all fields for review and stop before final public submission.
+Help me open the existing CurseForge World of Warcraft addon project named EverXP and prepare its 0.7.1 update on the existing project. Use the metadata and exact copy in release/UPLOAD-GUIDE.md, release/curseforge-description.md, and release/changelog-0.7.1.md. Upload assets/everxp-logo.png as the project logo if the project has none, and dist/EverXP-0.7.1.zip as the addon file. Select Forever / 1.60.1 only, with Release as the file type. There are no required addon dependencies. Preserve the existing project license. Include the text styling, rested XP text, and reputation bar features and the bundled font license credit. Set the source link to https://github.com/colbyrobins-wow-forever-addons/everxp and the issues link to https://github.com/colbyrobins-wow-forever-addons/everxp/issues. Do not claim compatibility with Retail or Classic Era. Prepare all fields for review and stop before final public submission.
 ```
 
 ## Logo prompt
@@ -81,7 +81,7 @@ The prompt used for the current logo is in `../assets/everxp-logo-prompt.txt`.
 ## Announcement copy
 
 ```text
-EverXP 0.7.0 for WoW Forever can show your rested XP right in the bar text, as a percentage of your current level: turn on "Show rested XP percentage in XP text" in the settings. EverXP still shows full XP details and a kills-to-level estimate. Open settings with /everxp. Available on CurseForge: [paste your approved project link]
+EverXP 0.7.1 for WoW Forever tidies up Blizzard's default bar: the text is now vertically centered, and the taller bar option stretches the bar's frame along with the fill. EverXP still shows full XP details and a kills-to-level estimate. Open settings with /everxp. Available on CurseForge: [paste your approved project link]
 ```
 
 ## References

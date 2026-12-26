@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 - 2026-12-25
 
 - Fixed Blizzard's bar text sitting slightly too high. It is now vertically
   centered in the bar.
