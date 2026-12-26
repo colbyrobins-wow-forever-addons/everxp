@@ -49,3 +49,8 @@ Bundled fonts are licensed under the SIL Open Font License 1.1. Their license fi
 ## Upgrading from Forever XP
 
 Remove the old `ForeverXP` folder before installing EverXP so both copies don't run together. To keep your old settings, follow the migration steps in the README included in the download.
+
+## Support
+
+This addon is free. If you enjoy it and want to say thanks, you can
+[buy me a coffee](https://buymeacoffee.com/colbyrobins).
