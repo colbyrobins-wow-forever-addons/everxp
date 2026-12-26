@@ -14,3 +14,8 @@ and [development history](docs/development-history.md) for past records.
 Version tag pushes publish through GitHub Actions once publishing is configured.
 CurseForge upload metadata, description, and per-release changelogs are in `release/`.
 Listing artwork is stored separately in `assets/`.
+
+## Support
+
+This addon is free. If you enjoy it and want to say thanks, you can
+[buy me a coffee](https://buymeacoffee.com/colbyrobins).
