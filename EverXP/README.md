@@ -64,7 +64,7 @@ Bar mode and height changes requested during combat apply after combat ends.
 - `/everxp` or `/everxp settings`: open settings.
 - `/everxp always`: keep XP text visible.
 - `/everxp mouseover`: show XP text on hover.
-- `/everxp tall`: use a taller default bar (at least 18 pixels).
+- `/everxp tall`: use a taller default bar (at least 18 pixels), frame included.
 - `/everxp normal`: restore the original default-bar height.
 - `/everxp status`: report attached XP bars and current XP.
 

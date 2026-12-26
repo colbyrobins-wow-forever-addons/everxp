@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Fixed Blizzard's bar text sitting slightly too high. It is now vertically
+  centered in the bar.
+- **Use a taller default XP bar** now stretches the bar's frame, segment
+  dividers, and rested marker along with the fill. Action bars stacked above it
+  move up to make room the next time the game updates its layout.
+
 ## 0.7.0 - 2026-12-13
 
 - Check **Show rested XP percentage in XP text** to add rested XP to the bar text

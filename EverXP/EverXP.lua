@@ -86,6 +86,7 @@ local function AttachBar(bar, label, container, kind)
     if not bar or not label or bindings[bar] then return end
     local binding = {bar = bar, label = label, container = container, kind = kind or "xp"}
     bindings[bar] = binding
+    addon.CaptureHeights(binding)
     local function Refresh()
         UpdateBinding(binding)
     end
@@ -118,6 +119,8 @@ local function AttachBar(bar, label, container, kind)
     hooksecurefunc(label, "Show", Refresh)
     hooksecurefunc(label, "Hide", Refresh)
     if label.SetShown then hooksecurefunc(label, "SetShown", Refresh) end
+    -- Bars sharing a container can want different heights, so fit it to each one shown.
+    bar:HookScript("OnShow", function() StyleBinding(binding) end)
     bar:HookScript("OnShow", Refresh)
     bar:HookScript("OnHide", Refresh)
     addon.HookXPHover(binding, Refresh)

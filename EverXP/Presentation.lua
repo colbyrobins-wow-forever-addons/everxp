@@ -35,6 +35,69 @@ function addon.ShowXPTooltip(binding)
     tooltipUpdating = false
 end
 
+local TALL_HEIGHT = 18
+-- Blizzard's own heights for container artwork, which its XP and reputation
+-- bars share.
+local containerHeights = setmetatable({}, {__mode = "k"})
+
+local function Grow(region, extra)
+    if not region or not region.GetHeight or not region.SetHeight then return end
+    if not containerHeights[region] then
+        local height = region:GetHeight()
+        if not addon.IsNumber(height) then return end
+        containerHeights[region] = height
+    end
+    region:SetHeight(containerHeights[region] + extra)
+end
+
+-- Remember native heights before anything grows. Blizzard sizes every bar in a
+-- container from the container's height, so a later capture could be too tall.
+function addon.CaptureHeights(binding)
+    binding.heights = binding.heights or {}
+    for _, region in pairs({bar = binding.bar, fill = binding.bar.StatusBar,
+        rested = binding.bar.ExhaustionLevelFillBar, tick = binding.bar.ExhaustionTick}) do
+        if not binding.heights[region] and region.GetHeight and region.SetHeight then
+            local height = region:GetHeight()
+            if addon.IsNumber(height) then binding.heights[region] = height end
+        end
+    end
+end
+
+-- The frame artwork fills the container, so the container grows by the same
+-- amount as its shown bar. The segment dividers have their own fixed height.
+local function LayoutBar(binding, tall, replaced)
+    addon.CaptureHeights(binding)
+    for region, height in pairs(binding.heights) do
+        region:SetHeight(tall and math.max(height, TALL_HEIGHT) or height)
+    end
+    local container, height = binding.container, binding.heights[binding.bar]
+    if not container or not height or not binding.bar:IsShown() then return end
+    local extra = tall and not replaced and math.max(TALL_HEIGHT - height, 0) or 0
+    Grow(container, extra)
+    local dividers = container.HorizontalDividersPool
+    if dividers and dividers.EnumerateActive then
+        for divider in dividers:EnumerateActive() do Grow(divider, extra) end
+    end
+end
+
+-- Blizzard anchors its bar text one pixel above center. At the normal height its
+-- frame art also sits half a pixel below the bar's center, so follow the art;
+-- this matches the replacement bar's text position at both heights.
+local function CenterText(binding)
+    local label = binding.label
+    if not binding.textPoint then
+        if not label.GetPoint then return end
+        local point, relativeTo, relativePoint, x, y = label:GetPoint(1)
+        if point ~= "CENTER" or relativePoint ~= "CENTER" or not addon.IsNumber(y) then return end
+        binding.textPoint = {point, relativeTo, relativePoint, x, y}
+    end
+    -- Use the current height, since a height change may be waiting for combat to end.
+    local height = binding.container and binding.bar.GetHeight and binding.bar:GetHeight()
+    local offset = addon.IsNumber(height) and height < TALL_HEIGHT and -0.5 or 0
+    local point, relativeTo, relativePoint, x = unpack(binding.textPoint, 1, 4)
+    label:SetPoint(point, relativeTo, relativePoint, x, offset)
+end
+
 function addon.StyleXP(binding, settings)
     -- Font changes are safe in combat; bar heights below are deferred.
     local label = binding.label
@@ -46,27 +109,24 @@ function addon.StyleXP(binding, settings)
         label:SetJustifyH("CENTER")
     end
     binding.styled = true
-    if InCombatLockdown and InCombatLockdown() then return end
-    binding.heights = binding.heights or {}
-    for _, region in pairs({bar = binding.bar, fill = binding.bar.StatusBar,
-        rested = binding.bar.ExhaustionLevelFillBar}) do
-        if region.GetHeight and region.SetHeight then
-            local height = region:GetHeight()
-            if addon.IsNumber(height) then
-                if not binding.heights[region] then binding.heights[region] = height end
-                region:SetHeight(settings.tall and math.max(binding.heights[region], 18)
-                    or binding.heights[region])
-            end
-        end
+    if not (InCombatLockdown and InCombatLockdown()) then
+        LayoutBar(binding, settings.tall, settings.replacement)
     end
+    CenterText(binding)
 end
 
--- Undo StyleXP when reputation styling is turned off. Heights wait for combat to end.
+-- Undo StyleXP when reputation styling is turned off. Heights wait for combat to
+-- end. An unstyled bar still needs its container back at Blizzard's height.
 function addon.UnstyleXP(binding)
-    if not binding.styled then return end
-    if binding.textBase then addon.RestoreTextStyle(binding.label, binding.textBase) end
+    if binding.styled then
+        if binding.textBase then addon.RestoreTextStyle(binding.label, binding.textBase) end
+        if binding.textPoint then
+            binding.label:SetPoint(unpack(binding.textPoint, 1, 5))
+            binding.textPoint = nil
+        end
+    end
     if InCombatLockdown and InCombatLockdown() then return end
-    for region, height in pairs(binding.heights or {}) do region:SetHeight(height) end
+    LayoutBar(binding, false)
     binding.styled = false
 end
 

@@ -128,6 +128,8 @@ function methods:SetText(text) self.text = text end
 function methods:SetFormattedText(format, ...) self.text = string.format(format, ...) end
 function methods:GetHeight() return self.height or 13 end
 function methods:SetHeight(value) assert(not combat); self.height = value end
+function methods:GetPoint() if self.point then return unpack(self.point) end end
+function methods:SetPoint(...) self.point = {...} end
 function methods:SetValue(value) self.value = value end
 function methods:SetMinMaxValues(_, high) self.maximum = high end
 function methods:SetStatusBarColor(...) self.color = {...} end
@@ -140,7 +142,7 @@ function methods:HookScript(event, callback)
 end
 function methods:RegisterEvent() end
 function methods:SetScript(event, callback) if event == "OnEvent" then handler = callback end end
-for _, name in ipairs({"SetPoint", "SetAllPoints", "SetFrameLevel", "EnableMouse",
+for _, name in ipairs({"SetAllPoints", "SetFrameLevel", "EnableMouse",
     "SetColorTexture", "SetStatusBarTexture", "SetShadowColor", "SetShadowOffset",
     "SetWidth", "SetJustifyH"}) do methods[name] = function() end end
 local statusBars = {}
@@ -266,4 +268,85 @@ local resetDb = {reputationColorMode = "custom", reputationColor = {1, 1, 1}}
 addon.ResetBarStyle(resetDb)
 assert(resetDb.reputationColorMode == "standing" and resetDb.reputationColor[2] == 0.6,
     "Bar reset includes the reputation color")
+
+-- Blizzard's Forever layout: a 17 px container whose artwork fills it, 14 px
+-- bars sized from the container, and a label anchored one pixel above center.
+combat = false
+local function Bar(shown, tick)
+    local bar = Widget({shown = shown, height = 14, StatusBar = Widget({height = 14})})
+    bar.ExhaustionTick = tick
+    bar.OverlayFrame = {Text = Widget({shown = false, text = ""})}
+    bar.OverlayFrame.Text.point = {"CENTER", bar.OverlayFrame, "CENTER", 0, 1}
+    return bar
+end
+local tick = Widget({height = 14})
+local xp, rep = Bar(true, tick), Bar(false)
+local divider = Widget({height = 10})
+local tracking = Widget({height = 17, bars = {[1] = xp, [2] = rep}, HorizontalDividersPool = {
+    EnumerateActive = function() return pairs({[divider] = true}) end}})
+local function BlizzardLayout()
+    for _, bar in ipairs(tracking.bars) do
+        bar.height, bar.StatusBar.height = tracking.height - 3, tracking.height - 3
+    end
+end
+local function Show(shown, hidden)
+    hidden.shown = false
+    hidden.scripts.OnHide()
+    shown.shown = true
+    shown.scripts.OnShow()
+    BlizzardLayout()
+end
+local function Heights(bar, containerHeight, barHeight, message)
+    assert(tracking.height == containerHeight and bar.height == barHeight
+        and bar.StatusBar.height == barHeight, message)
+end
+StatusTrackingBarManager.barContainers = {tracking}
+EverXPDB = {tall = true}
+assert(loadfile("EverXP/EverXP.lua"))("EverXP", addon)
+handler(nil, "PLAYER_ENTERING_WORLD")
+local xpPoint, repPoint = xp.OverlayFrame.Text, rep.OverlayFrame.Text
+assert(xpPoint.point[5] == 0 and xpPoint.point[2] == xp.OverlayFrame, "XP text is vertically centered")
+assert(repPoint.point[5] == 1, "Unstyled reputation text keeps Blizzard's anchor")
+Heights(xp, 21, 18, "The frame grows with the taller bar")
+assert(divider.height == 14 and tick.height == 18, "Dividers and rested marker grow too")
+BlizzardLayout()
+Heights(xp, 21, 18, "Blizzard's layout pass keeps the taller bar")
+handler(nil, "PLAYER_REGEN_ENABLED")
+Heights(xp, 21, 18, "Reapplying does not keep growing the frame")
+
+Show(rep, xp)
+Heights(rep, 17, 14, "An unstyled reputation bar gets Blizzard's frame back")
+assert(divider.height == 10)
+EverXPDB.reputation = true
+SlashCmdList.EVERXP("tall")
+Heights(rep, 21, 18, "A styled reputation bar grows the shared frame")
+assert(repPoint.point[5] == 0, "Styled reputation text is centered")
+EverXPDB.reputation = false
+SlashCmdList.EVERXP("tall")
+Heights(rep, 17, 14, "Turning reputation styling off restores the frame")
+assert(repPoint.point[5] == 1, "Blizzard's text anchor is restored")
+Show(xp, rep)
+Heights(xp, 21, 18, "The XP bar grows the frame again when shown")
+
+EverXPDB.replacement = true
+SlashCmdList.EVERXP("tall")
+assert(tracking.height == 17, "Replacement mode leaves the container alone")
+EverXPDB.replacement = false
+combat = true
+SlashCmdList.EVERXP("tall")
+assert(tracking.height == 17, "Frame height waits for combat to end")
+combat = false
+handler(nil, "PLAYER_REGEN_ENABLED")
+Heights(xp, 21, 18, "Deferred frame height applies after combat")
+SlashCmdList.EVERXP("normal")
+Heights(xp, 17, 14, "Normal mode restores the frame")
+assert(xpPoint.point[5] == -0.5, "Normal-height text matches the replacement bar's position")
+combat = true
+SlashCmdList.EVERXP("tall")
+assert(xpPoint.point[5] == -0.5, "Text stays fitted to the current height in combat")
+combat = false
+handler(nil, "PLAYER_REGEN_ENABLED")
+assert(xpPoint.point[5] == 0, "Text moves with the deferred height")
+SlashCmdList.EVERXP("normal")
+assert(divider.height == 10 and tick.height == 14)
 io.write("EverXP reputation tests passed.\n")
