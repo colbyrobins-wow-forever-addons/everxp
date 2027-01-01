@@ -95,6 +95,9 @@ to `EverXPDB` in the copy. Keep the backup. Without migration, defaults apply.
 
 ## Development and verification
 
+Release 0.7.2 (reputation bar color at a new standing) was tested and accepted
+in game on 2027-01-01 by simulating the stuck color, including in combat; a real
+standing change was not reported.
 Release 0.7.1 (centered bar text and a frame that fits the taller bar) was
 tested and accepted in game on 2026-12-25; fonts, reputation tracking, and
 height changes in combat were not individually reported. The rested XP text

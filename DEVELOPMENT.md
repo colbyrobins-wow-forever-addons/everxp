@@ -68,6 +68,17 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2027-01-01: 0.7.2 release preparation
+
+- The user accepted the in-game results and asked to deploy 0.7.2 on
+  2027-01-01, which authorizes both preparation and publication.
+- Version 0.7.2 (patch: fix only). Runtime matches commit `11664f4`; this
+  commit changes only release metadata and documentation. The CurseForge
+  description is unchanged.
+- Local: all five Lua suites pass with Lupa Lua 5.1, and every TOC file exists.
+  Docker was not running, so luacheck was skipped locally; CI must pass on
+  `master` before the tag is pushed.
+
 ### 2026-12-31: Reputation bar color after a standing change (user report)
 
 - Report: "Went from neutral to friendly, but the bar was still yellow. Had to
