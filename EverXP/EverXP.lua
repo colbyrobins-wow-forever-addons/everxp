@@ -91,6 +91,7 @@ local function AttachBar(bar, label, container, kind)
         UpdateBinding(binding)
     end
     if binding.kind == "reputation" then
+        addon.FixStandingColor(bar)
         -- Remember Blizzard's own visibility choice so it can be handed back.
         binding.nativeShown = not label.IsShown or label:IsShown()
         local function Track(shown)

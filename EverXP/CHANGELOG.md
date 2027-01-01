@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed Blizzard's reputation bar keeping its old color after you reach a new
+  standing, such as staying yellow at Friendly until you relogged.
+
 ## 0.7.1 - 2026-12-25
 
 - Fixed Blizzard's bar text sitting slightly too high. It is now vertically

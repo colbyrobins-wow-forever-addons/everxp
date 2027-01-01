@@ -114,6 +114,19 @@ function addon.ReadReputation(binding)
     return binding and binding.bar and NativeValues(binding.bar) or nil
 end
 
+-- Blizzard's bar queues its standing color for a level-up animation that Forever
+-- never plays, so the old color stays until a relog. Apply the queued texture
+-- after each update. Blizzard's fields are only read, to avoid tainting them.
+function addon.FixStandingColor(bar)
+    local fill = bar.StatusBar
+    if not bar.Update or not fill or not fill.SetStatusBarTexture then return end
+    hooksecurefunc(bar, "Update", function()
+        if fill.pendingBarTexture and not bar.supportsAnimation then
+            fill:SetStatusBarTexture(fill.pendingBarTexture)
+        end
+    end)
+end
+
 -- Fallback when StyledReputation has nothing to show: Blizzard's own text, or
 -- plain progress built from data.
 function addon.ReputationText(label, data, plain)

@@ -349,4 +349,32 @@ handler(nil, "PLAYER_REGEN_ENABLED")
 assert(xpPoint.point[5] == 0, "Text moves with the deferred height")
 SlashCmdList.EVERXP("normal")
 assert(divider.height == 10 and tick.height == 14)
+
+-- Blizzard's Forever reputation bar only queues its new color at a standing
+-- change, and never applies the queue while the same faction stays watched.
+local function ColorBar(supportsAnimation)
+    local bar = Bar(true)
+    bar.supportsAnimation = supportsAnimation
+    function bar.StatusBar:SetStatusBarTexture(texture) self.texture = texture end
+    bar.StatusBar.texture = "Yellow"
+    function bar:Update(texture)
+        self.OverlayFrame.Text:SetText("Stormwind 0 / 6000")
+        self.StatusBar.pendingBarTexture = texture
+    end
+    return bar
+end
+local colorBar, animatedBar = ColorBar(), ColorBar(true)
+StatusTrackingBarManager.barContainers = {
+    Widget({height = 17, bars = {[1] = Bar(true), [2] = colorBar}}),
+    Widget({height = 17, bars = {[2] = animatedBar}}),
+}
+EverXPDB = {}
+assert(loadfile("EverXP/EverXP.lua"))("EverXP", addon)
+colorBar:Update("Green")
+assert(colorBar.StatusBar.texture == "Green", "A new standing recolors Blizzard's bar right away")
+assert(colorBar.StatusBar.pendingBarTexture == "Green", "Blizzard's own fields are only read")
+colorBar:Update(nil)
+assert(colorBar.StatusBar.texture == "Green", "Nothing queued leaves the color alone")
+animatedBar:Update("Green")
+assert(animatedBar.StatusBar.texture == "Yellow", "An animated bar changes color itself")
 io.write("EverXP reputation tests passed.\n")

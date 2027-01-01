@@ -68,6 +68,41 @@ packager's version/flavor naming, as in Pally Seal Cooldowns.
 
 ## Current unreleased work
 
+### 2026-12-31: Reputation bar color after a standing change (user report)
+
+- Report: "Went from neutral to friendly, but the bar was still yellow. Had to
+  relog before it was green." The reporter's settings are unknown.
+- Cause, from the `forever` branch of the `Gethe/wow-ui-source` mirror
+  (1.60.1.71619): Blizzard's bar queues its new color texture until a level-up
+  animation. `SetBarValues` looks for `supportsAnimation` on the bar, but the
+  template sets it on the inner `StatusBar`, so the animation never runs and
+  the queue is applied only when the watched faction changes or the UI loads.
+  EverXP's replacement bar sets its own color and does not have this path.
+- Fix: after each Blizzard reputation bar update, apply the queued texture. It
+  runs whether or not reputation customization is on.
+- Tested as uncommitted edits on base commit `6072241`. No version change.
+- Local: all five Lua suites pass with Lupa Lua 5.1; the new regression test
+  failed before the fix. Docker was not running, so luacheck and the TOC check
+  were not run.
+- In game, 2026-12-31 (user, client 1.60.1.71619, same build as the source
+  read): simulated by painting the bar red, then swapping gear. With EverXP
+  disabled the user first reported not being able to reproduce the stuck color.
+- In game, 2027-01-01 (user screenshot): same simulation, asked for with EverXP
+  disabled, printing the bar's state. After the gear swap the shown bar's
+  texture was still `...Faction-Red`, `pendingBarTexture` was
+  `...Faction-Green`, and `supportsAnimation` was nil. This confirms the cause:
+  Blizzard queues the right color and does not apply it. The earlier report is
+  unexplained.
+- In game, 2027-01-01 (user screenshot): same simulation, asked for with EverXP
+  enabled. The shown bar's texture and `pendingBarTexture` were both
+  `...Faction-Green`, so the fix applied the queued color. The hidden second
+  bar stayed red, as expected: Blizzard updates it only when it is shown.
+- In game, 2027-01-01 (user): given the combat checklist (paint the bar red,
+  swap weapons, use action bars during and after combat, watch for errors and
+  blocked actions), reported "tested and no errors". Accepted.
+- Not reported individually, so still unconfirmed: a real standing change, the
+  reputation option turned off, and switching the watched faction.
+
 ### 2026-12-25: Carried forward after 0.7.1
 
 - Still unverified in game: the rested XP checklist from 0.7.0 (2026-12-02
