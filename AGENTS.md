@@ -1,8 +1,12 @@
 # Repository workflow
 
 - Develop features and fixes without assigning a new version.
-- Leave feature/fix edits uncommitted through in-game testing; commit after user
-  acceptance. Workflow maintenance may be committed after local checks.
+- Use an isolated topic branch and draft PR before in-game testing. Never push
+  directly to the default branch for feature or fix work. Require passing CI,
+  independent review and explicit owner acceptance in game of the exact head
+  before readiness or approval. New commits reset review and acceptance.
+  Only the owner authorizes merge. Workflow-only PRs require owner review
+  instead of gameplay testing.
 - Follow `DEVELOPMENT.md` for local checks, in-game testing, and release gates.
 - Keep the TOC version at the last established version during development and
   in-game testing. Identify test builds by Git commit and record uncommitted
