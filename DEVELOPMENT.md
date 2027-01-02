@@ -9,16 +9,19 @@ Keep the TOC at the last established version throughout development.
 2. Run `scripts/check.ps1` from the repository root with Docker Desktop running.
    It runs `scripts/check.sh` on Ubuntu 24.04 with the same packages as CI:
    luacheck, all Lua 5.1 suites, and TOC file validation.
-3. Leave feature and fix edits uncommitted while iterating through in-game tests.
+3. Commit tested changes on an isolated topic branch and open a draft PR with
+   regression evidence, risks and a client checklist. Wait for CI and independent
+   review. Deploy only on request, from the exact clean PR head.
 4. The client loads the addon through a directory junction:
    `C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/EverXP`
    -> this repository's `EverXP/` folder (set up 2026-11-29). Saved edits go live
    on `/reload`; restart the client after TOC or file additions. Remove the link
    only with `cmd /c rmdir "<client addon folder>"`, never a recursive delete.
-5. Record the base commit (`git rev-parse --short HEAD`), uncommitted changes
-   (`git status --short`), client build, date, backup, scenarios, and results.
-6. Fix issues, rerun relevant checks, and repeat requested deployment and testing
-   until the user accepts the results. Then commit the accepted changes together.
+5. Record the tested SHA, client build, date, backup, scenarios and results on the PR.
+6. Return to draft after any change and repeat checks, review and testing.
+   Require passing CI, resolved findings and explicit in-game acceptance of the
+   exact SHA before readiness or approval. Merge only on owner request.
+   Documentation-only changes need owner review instead of a playtest.
 
 Without Docker, run each `tests/*_test.lua` from the repository root with Lua
 5.1, or the existing ignored `.test-deps/` Lupa Lua 5.1 runtime. This fallback
